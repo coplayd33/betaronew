@@ -1179,6 +1179,9 @@
 									{/if}
 								{:else}
 									<!-- Regular Lesson Content -->
+									{#if currentLesson.imageUrl}
+										<img src={currentLesson.imageUrl} alt={currentLesson.title} class="mb-8 max-h-[28rem] w-full rounded-xl border border-border object-cover" />
+									{/if}
 									<div bind:this={contentElement} class="prose prose-slate max-w-none dark:prose-invert">
 										{#if currentLesson.content}
 											<MarkdownRenderer content={currentLesson.content} />
@@ -1186,6 +1189,19 @@
 											<p class="text-muted-foreground">This lesson content will be available soon.</p>
 										{/if}
 									</div>
+									{#if currentLesson.attachments?.length}
+										<section class="mt-8 rounded-xl border border-border bg-muted/20 p-5">
+											<h2 class="text-lg font-semibold">Downloads & Links</h2>
+											<div class="mt-4 space-y-3">
+												{#each currentLesson.attachments as attachment}
+													<a href={attachment.url} target="_blank" rel="noreferrer" class="flex items-center justify-between gap-4 rounded-lg border border-border bg-background px-4 py-3 text-sm font-medium transition-colors hover:border-primary hover:bg-primary/5">
+														<span>{attachment.name}</span>
+														<span class="shrink-0 text-xs text-muted-foreground">{attachment.type === 'pdf' ? 'Download PDF' : 'Open link'} ↗</span>
+													</a>
+												{/each}
+											</div>
+										</section>
+									{/if}
 								{/if}
 							</CardContent>
 						</Card>

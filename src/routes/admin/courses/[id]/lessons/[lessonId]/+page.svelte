@@ -13,6 +13,7 @@
 	import MarkdownRenderer from '$lib/components/MarkdownRenderer.svelte'
 	import DynamicBreadcrumb from '$lib/components/DynamicBreadcrumb.svelte'
 	import type { Course, Lesson } from '$lib/types'
+	import type { LessonAttachment } from '$lib/types/lesson'
 	
 	const courseId = $derived(page.params.id as string)
 	const lessonId = $derived(page.params.lessonId as string)
@@ -32,7 +33,9 @@
 		duration: 30,
 		order: 1,
 		isRequired: true,
-		videoUrl: ''
+		videoUrl: '',
+		imageUrl: '',
+		attachments: [] as LessonAttachment[]
 	})
 	
 	// UI state
@@ -92,6 +95,8 @@
 				form.order = existingLesson.order
 				form.isRequired = existingLesson.isRequired
 				form.videoUrl = existingLesson.videoUrl || ''
+				form.imageUrl = existingLesson.imageUrl || ''
+				form.attachments = existingLesson.attachments ? [...existingLesson.attachments] : []
 			} else {
 				// Get lesson count for new lesson order (v1.6.0 architecture)
 				const lessonCount = await LessonService.getLessonCount(courseId)
@@ -130,6 +135,8 @@
 					order: form.order,
 					isRequired: form.isRequired,
 					videoUrl: form.videoUrl.trim() || undefined,
+					imageUrl: form.imageUrl.trim() || undefined,
+					attachments: form.attachments.filter((attachment) => attachment.name.trim() && attachment.url.trim()),
 				})
 			} else {
 				// Update existing lesson using LessonService (v1.6.0 architecture)
@@ -141,6 +148,8 @@
 					order: form.order,
 					isRequired: form.isRequired,
 					videoUrl: form.videoUrl.trim() || undefined,
+					imageUrl: form.imageUrl.trim() || undefined,
+					attachments: form.attachments.filter((attachment) => attachment.name.trim() && attachment.url.trim()),
 				})
 			}
 			
@@ -162,6 +171,25 @@
 	
 	function handleCancel() {
 		navigate(`/admin/courses/${courseId}`)
+	}
+
+	function addAttachment() {
+		form.attachments = [
+			...form.attachments,
+			{
+				id: '',
+				lessonId: lessonId === 'new' ? '' : lessonId,
+				name: '',
+				url: '',
+				type: 'document',
+				size: 0,
+				uploadedAt: ''
+			}
+		]
+	}
+
+	function removeAttachment(index: number) {
+		form.attachments = form.attachments.filter((_, attachmentIndex) => attachmentIndex !== index)
 	}
 	
 	function insertMarkdown(syntax: string) {
@@ -360,14 +388,28 @@
 								</div>
 							</div>
 
-						<div>
-							<Label for="videoUrl" class="mb-2">Video URL (optional)</Label>
+							<div>
+								<Label for="videoUrl" class="mb-2">Video URL (optional)</Label>
 							<Input
 									id="videoUrl"
 									bind:value={form.videoUrl}
 									placeholder="https://youtube.com/watch?v=..."
 									class="w-full"
 								/>
+							</div>
+
+							<div>
+								<Label for="imageUrl" class="mb-2">Lesson Cover Image URL (optional)</Label>
+								<Input
+									id="imageUrl"
+									bind:value={form.imageUrl}
+									placeholder="https://example.com/lesson-cover.jpg"
+									class="w-full"
+								/>
+								<p class="text-xs text-muted-foreground mt-1">Paste a public image link. It will be displayed at the top of the lesson.</p>
+								{#if form.imageUrl.trim()}
+									<img src={form.imageUrl} alt="Lesson cover preview" class="mt-3 h-40 w-full rounded-lg border border-border object-cover" />
+								{/if}
 							</div>
 
 							<div>
@@ -380,6 +422,47 @@
 								</div>
 								<p class="text-xs text-muted-foreground mt-1">Students must complete this to progress</p>
 							</div>
+						</CardContent>
+					</Card>
+
+					<!-- Downloads and external learning links -->
+					<Card class="shadow-sm">
+						<CardHeader>
+							<div class="flex items-center justify-between gap-4">
+								<div>
+									<CardTitle>Downloads & Links</CardTitle>
+									<p class="mt-1 text-sm text-muted-foreground">Add files students can download or links they can open.</p>
+								</div>
+								<Button type="button" variant="outline" onclick={addAttachment}>Add resource</Button>
+							</div>
+						</CardHeader>
+						<CardContent class="space-y-4">
+							{#if form.attachments.length === 0}
+								<p class="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">No downloads or links added yet.</p>
+							{/if}
+							{#each form.attachments as attachment, index}
+								<div class="grid grid-cols-1 gap-3 rounded-xl border border-border bg-muted/20 p-4 md:grid-cols-[1fr_1.5fr_10rem_auto] md:items-end">
+									<div>
+										<Label for={`resource-name-${index}`} class="mb-2">Name</Label>
+										<Input id={`resource-name-${index}`} bind:value={attachment.name} placeholder="Worksheet or helpful link" />
+									</div>
+									<div>
+										<Label for={`resource-url-${index}`} class="mb-2">URL</Label>
+										<Input id={`resource-url-${index}`} bind:value={attachment.url} placeholder="https://..." />
+									</div>
+									<div>
+										<Label for={`resource-type-${index}`} class="mb-2">Type</Label>
+										<select id={`resource-type-${index}`} bind:value={attachment.type} class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+											<option value="document">Document / link</option>
+											<option value="pdf">PDF download</option>
+											<option value="image">Image</option>
+											<option value="video">Video</option>
+											<option value="audio">Audio</option>
+										</select>
+									</div>
+									<Button type="button" variant="outline" onclick={() => removeAttachment(index)}>Remove</Button>
+								</div>
+							{/each}
 						</CardContent>
 					</Card>
 
