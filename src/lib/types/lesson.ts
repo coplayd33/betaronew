@@ -19,6 +19,7 @@ export interface Lesson {
   duration?: number; // Duration in minutes
   isRequired: boolean;
   videoUrl?: string | null; // v1.6.0: Allow null for Firestore compatibility
+  imageUrl?: string | null; // Optional cover image shown above the lesson content
   attachments?: LessonAttachment[];
   chapterId?: string; // Reference to parent chapter
   createdAt: string;
@@ -126,5 +127,4 @@ export interface LessonCompletion {
   quizScore?: number; // percentage if lesson is a quiz
   quizAttempts?: number;
 }
-
 

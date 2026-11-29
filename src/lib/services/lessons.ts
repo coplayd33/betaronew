@@ -20,7 +20,7 @@ import { db } from "$lib/firebase"
 import { COLLECTIONS } from "$lib/firebase/collections"
 import { convertTimestamps } from "$lib/utils/firestore"
 import { lessonDocumentSchema } from "$lib/firebase/schemas"
-import type { Lesson, LessonMetadata } from "$lib/types/lesson"
+import type { Lesson, LessonAttachment, LessonMetadata } from "$lib/types/lesson"
 import { buildLessonMetadata } from "$lib/types/lesson"
 
 /**
@@ -36,6 +36,22 @@ import { buildLessonMetadata } from "$lib/types/lesson"
  * - Query by course, order, etc.
  */
 export class LessonService {
+  private static normalizeAttachments(
+    lessonId: string,
+    attachments: LessonAttachment[] | undefined
+  ): LessonAttachment[] | undefined {
+    if (!attachments) return undefined
+
+    const uploadedAt = new Date().toISOString()
+    return attachments.map((attachment, index) => ({
+      ...attachment,
+      id: attachment.id || `${lessonId}-resource-${index + 1}`,
+      lessonId,
+      size: Number.isFinite(attachment.size) ? attachment.size : 0,
+      uploadedAt: attachment.uploadedAt || uploadedAt,
+    }))
+  }
+
   /**
    * Get a single lesson by ID from the lessons collection
    */
@@ -95,15 +111,19 @@ export class LessonService {
     try {
       const batch = writeBatch(db)
 
+      // Allocate the document ID before normalizing its resource metadata.
+      const lessonRef = doc(collection(db, COLLECTIONS.LESSONS))
+      const attachments = this.normalizeAttachments(lessonRef.id, lessonData.attachments)
+
       // Prepare lesson document
       const lessonDoc = {
         ...lessonData,
+        ...(attachments && { attachments }),
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       }
 
       // Create lesson in lessons collection
-      const lessonRef = doc(collection(db, COLLECTIONS.LESSONS))
       batch.set(lessonRef, {
         ...lessonDoc,
         id: lessonRef.id,
@@ -154,15 +174,18 @@ export class LessonService {
 
       const batch = writeBatch(db)
 
+      const attachments = this.normalizeAttachments(lessonId, updates.attachments)
+
       // Update lesson document
       const lessonRef = doc(db, COLLECTIONS.LESSONS, lessonId)
       batch.update(lessonRef, {
         ...updates,
+        ...(attachments && { attachments }),
         updatedAt: serverTimestamp(),
       })
 
       // Rebuild metadata with updates
-      const updatedLesson = { ...currentLesson, ...updates }
+      const updatedLesson = { ...currentLesson, ...updates, ...(attachments && { attachments }) }
       const newMetadata = buildLessonMetadata(updatedLesson)
       const oldMetadata = buildLessonMetadata(currentLesson)
 
