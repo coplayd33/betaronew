@@ -33,13 +33,14 @@ jobs:
         env:
           # Firebase Hosting serves this site at the domain root, not /open-edu.
           PUBLIC_BASE_PATH: ''
-          PUBLIC_FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
-          PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.FIREBASE_AUTH_DOMAIN }}
-          PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
-          PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.FIREBASE_STORAGE_BUCKET }}
-          PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
-          PUBLIC_FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
-          PUBLIC_FIREBASE_MEASUREMENT_ID: ${ secrets.FIREBASE_MEASUREMENT_ID }}
+          # Firebase web configuration is public client-side metadata.
+          PUBLIC_FIREBASE_API_KEY: ${{ vars.PUBLIC_FIREBASE_API_KEY }}
+          PUBLIC_FIREBASE_AUTH_DOMAIN: rovistar-48ad9.firebaseapp.com
+          PUBLIC_FIREBASE_PROJECT_ID: rovistar-48ad9
+          PUBLIC_FIREBASE_STORAGE_BUCKET: rovistar-48ad9.firebasestorage.app
+          PUBLIC_FIREBASE_MESSAGING_SENDER_ID: '887222249223'
+          PUBLIC_FIREBASE_APP_ID: '1:887222249223:web:dbb0a89f4f2c47ed6c07a2'
+          PUBLIC_FIREBASE_MEASUREMENT_ID: G-0CC7NZ5EGY
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
