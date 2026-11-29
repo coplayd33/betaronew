@@ -11,6 +11,13 @@ import { auth, db } from "./firebase";
 import type { User } from "./types";
 import { browser } from "$app/environment";
 
+// The site owner's Google account gets the admin role automatically.
+const OWNER_EMAIL = "swen93562@gmail.com";
+
+function isOwner(firebaseUser: FirebaseUser): boolean {
+  return firebaseUser.email?.toLowerCase() === OWNER_EMAIL;
+}
+
 // Convert Firebase User to our User type
 function mapFirebaseUser(firebaseUser: FirebaseUser, userData?: Record<string, unknown>): User {
   return {
@@ -24,7 +31,9 @@ function mapFirebaseUser(firebaseUser: FirebaseUser, userData?: Record<string, u
       firebaseUser.metadata.lastSignInTime || new Date().toISOString(),
 
     // v1.1.0 additions with defaults
-    role: (userData?.role as "student" | "instructor" | "admin") || "student",
+    role: isOwner(firebaseUser)
+      ? "admin"
+      : (userData?.role as "student" | "instructor" | "admin") || "student",
     enrolledCourses: (userData?.enrolledCourses as string[]) || [],
     completedCourses: (userData?.completedCourses as string[]) || [],
     achievements: (userData?.achievements as string[]) || [],
@@ -112,7 +121,7 @@ export async function signInWithGoogle(): Promise<User> {
       // v1.1.0 defaults for new users
       ...(isNewUser && {
         createdAt: now,
-        role: "student",
+        role: isOwner(result.user) ? "admin" : "student",
         enrolledCourses: [],
         completedCourses: [],
         achievements: [],
