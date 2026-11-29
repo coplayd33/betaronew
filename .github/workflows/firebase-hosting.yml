@@ -47,5 +47,5 @@ jobs:
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ROVISTAR_48AD9 }}
 
-      - name: Deploy Firebase Hosting and Firestore rules
-        run: npx firebase-tools@13.35.1 deploy --only hosting,firestore:rules --project rovistar-48ad9 --non-interactive
+      - name: Deploy Firebase Hosting
+        run: npx firebase-tools@13.35.1 deploy --only hosting --project rovistar-48ad9 --non-interactive
