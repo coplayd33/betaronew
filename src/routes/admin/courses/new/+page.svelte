@@ -37,6 +37,46 @@
 	let submitting = $state(false)
 	let error = $state<string | null>(null)
 	let success = $state(false)
+	let imageError = $state<string | null>(null)
+
+	const MAX_IMAGE_BYTES = 650_000
+
+	async function handleThumbnailUpload(event: Event) {
+		const input = event.currentTarget as HTMLInputElement
+		const file = input.files?.[0]
+		imageError = null
+		if (!file) return
+		if (!file.type.startsWith('image/')) {
+			imageError = 'សូមជ្រើសរើសឯកសាររូបភាពប៉ុណ្ណោះ'
+			return
+		}
+
+		const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+			const preview = new Image()
+			preview.onload = () => resolve(preview)
+			preview.onerror = () => reject(new Error('Invalid image'))
+			preview.src = URL.createObjectURL(file)
+		})
+
+		const canvas = document.createElement('canvas')
+		const scale = Math.min(1, 1200 / Math.max(image.width, image.height))
+		canvas.width = Math.round(image.width * scale)
+		canvas.height = Math.round(image.height * scale)
+		canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height)
+
+		let quality = 0.86
+		let dataUrl = canvas.toDataURL('image/jpeg', quality)
+		while (dataUrl.length > MAX_IMAGE_BYTES && quality > 0.4) {
+			quality -= 0.1
+			dataUrl = canvas.toDataURL('image/jpeg', quality)
+		}
+		if (dataUrl.length > MAX_IMAGE_BYTES) {
+			imageError = 'រូបភាពមានទំហំធំពេក។ សូមប្រើរូបភាពតូចជាងនេះ។'
+			return
+		}
+		form.thumbnail = dataUrl
+		URL.revokeObjectURL(image.src)
+	}
 
 	// Validation
 	const isValid = $derived(
@@ -148,8 +188,8 @@
 </script>
 
 <svelte:head>
-	<title>Create Course - Open-EDU Admin</title>
-	<meta name="description" content="Create a new course on Open-EDU" />
+	<title>បង្កើតវគ្គសិក្សា - Open-EDU Admin</title>
+	<meta name="description" content="បង្កើតវគ្គសិក្សាថ្មី" />
 </svelte:head>
 
 <AuthGuard>
@@ -159,22 +199,22 @@
 			<div class="container mx-auto px-4 py-6">
 				<div class="flex items-center justify-between">
 					<div>
-						<h1 class="text-3xl font-bold">Create New Course</h1>
+						<h1 class="text-3xl font-bold">បង្កើតវគ្គសិក្សាថ្មី</h1>
 						<p class="text-muted-foreground mt-1">
-							{mode === 'import' ? 'Upload a course file to get started' : 'Build an engaging learning experience for your students'}
+							{mode === 'import' ? 'បញ្ចូលឯកសារវគ្គសិក្សាដើម្បីចាប់ផ្តើម' : 'បង្កើតបទពិសោធន៍សិក្សាល្អសម្រាប់សិស្ស'}
 						</p>
 					</div>
 					{#if mode === 'manual'}
 					<div class="flex gap-3">
 						<Button variant="outline" onclick={handleCancel}>
-							Cancel
+							បោះបង់
 						</Button>
 						<Button 
 							onclick={handleButtonClick} 
 							disabled={!isValid || submitting}
 							class="px-6"
 						>
-							{submitting ? 'Creating...' : 'Create Course'}
+							{submitting ? 'កំពុងបង្កើត...' : 'បង្កើតវគ្គសិក្សា'}
 						</Button>
 								</div>
 					{/if}
@@ -195,7 +235,7 @@
 								: 'text-muted-foreground hover:text-foreground'
 						}`}
 					>
-						Manual Entry
+						បញ្ចូលដោយដៃ
 					</button>
 					<button
 						type="button"
@@ -206,7 +246,7 @@
 								: 'text-muted-foreground hover:text-foreground'
 						}`}
 					>
-						Import from File
+						នាំចូលពីឯកសារ
 					</button>
 				</div>
 
@@ -220,39 +260,39 @@
 					<!-- Basic Information -->
 					<Card>
 						<CardHeader>
-							<CardTitle>Basic Information</CardTitle>
+							<CardTitle>ព័ត៌មានមូលដ្ឋាន</CardTitle>
 						</CardHeader>
 						<CardContent class="space-y-6">
 						<div>
-							<Label for="title" class="mb-2">Course Title *</Label>
+							<Label for="title" class="mb-2">ចំណងជើងវគ្គសិក្សា *</Label>
 							<Input
 									id="title"
 									bind:value={form.title}
-									placeholder="Enter a compelling course title"
+									placeholder="បញ្ចូលចំណងជើងវគ្គសិក្សា"
 									class="w-full"
 									required
 								/>
-								<p class="text-xs text-muted-foreground mt-1">Make it clear and descriptive</p>
+								<p class="text-xs text-muted-foreground mt-1">សរសេរឲ្យច្បាស់ និងងាយយល់</p>
 							</div>
 
 						<div>
-							<Label for="description" class="mb-2">Course Description *</Label>
+							<Label for="description" class="mb-2">ការពិពណ៌នាវគ្គសិក្សា *</Label>
 							<Textarea
 									id="description"
 									bind:value={form.description}
-									placeholder="Describe what students will learn and achieve..."
+									placeholder="ពិពណ៌នាអំពីអ្វីដែលសិស្សនឹងរៀន..."
 									rows={4}
 									required
 								/>
-								<p class="text-xs text-muted-foreground mt-1">Explain the value and outcomes</p>
+								<p class="text-xs text-muted-foreground mt-1">ពន្យល់ពីប្រយោជន៍ និងលទ្ធផលសិក្សា</p>
 							</div>
 
 						<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 						<div>
-							<Label for="category" class="mb-2">Category *</Label>
+							<Label for="category" class="mb-2">ប្រភេទវគ្គ *</Label>
 							<Select.Root type="single" bind:value={form.category} required>
 									<Select.Trigger class="w-full">
-										{form.category || 'Select a category'}
+										{form.category || 'ជ្រើសរើសប្រភេទវគ្គ'}
 									</Select.Trigger>
 									<Select.Content>
 										{#each categories as category (category)}
@@ -263,7 +303,7 @@
 							</div>
 
 						<div>
-							<Label for="difficulty" class="mb-2">Difficulty Level *</Label>
+							<Label for="difficulty" class="mb-2">កម្រិតលំបាក *</Label>
 							<Select.Root type="single" bind:value={form.difficulty}>
 									<Select.Trigger class="w-full">
 										{form.difficulty}
@@ -277,11 +317,11 @@
 							</div>
 
 							<div>
-								<Label for="duration" class="mb-2">Duration *</Label>
+							<Label for="duration" class="mb-2">រយៈពេល *</Label>
 								<Input
 										id="duration"
 										bind:value={form.duration}
-										placeholder="e.g., 8 weeks, 20 hours"
+										placeholder="ឧ. ៨ សប្ដាហ៍, ២០ ម៉ោង"
 										class="w-full"
 										required
 									/>
@@ -289,18 +329,23 @@
 							</div>
 
 						<div>
-							<Label for="thumbnail" class="mb-2">Thumbnail URL</Label>
+							<Label for="thumbnail" class="mb-2">រូបភាពគម្របវគ្គ</Label>
+							<div class="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+								<Input id="thumbnail-upload" type="file" accept="image/*" onchange={handleThumbnailUpload} class="max-w-sm" />
+								<span class="text-xs text-muted-foreground">ជ្រើសរើសរូបភាពពីទូរស័ព្ទ ឬកុំព្យូទ័រ</span>
+							</div>
 							<Input
 									id="thumbnail"
 									bind:value={form.thumbnail}
-									placeholder="https://example.com/course-thumbnail.jpg"
+									placeholder="ឬបញ្ចូលតំណរូបភាព https://..."
 									class="w-full"
 								/>
-								<p class="text-xs text-muted-foreground mt-1">Recommended size: 400x225 pixels</p>
+								<p class="text-xs text-muted-foreground mt-1">រូបភាពនឹងត្រូវបង្រួមដោយស្វ័យប្រវត្តិ។ ទំហំល្អបំផុត 400x225 pixels</p>
+								{#if imageError}<p class="text-sm text-destructive mt-1">{imageError}</p>{/if}
 								{#if form.thumbnail}
 									<img 
 										src={form.thumbnail} 
-										alt="Course thumbnail preview"
+										alt="មើលរូបភាពគម្របជាមុន"
 										class="mt-3 w-48 h-27 object-cover rounded-lg border"
 										onerror={(e) => {
 											const target = e.currentTarget as HTMLImageElement
@@ -320,11 +365,11 @@
 					<!-- Course Content -->
 					<Card>
 						<CardHeader>
-							<CardTitle>Course Content</CardTitle>
+							<CardTitle>ព័ត៌មានមេរៀន</CardTitle>
 						</CardHeader>
 						<CardContent class="space-y-6">
 						<div>
-							<Label for="learning-outcomes" class="mb-2">Learning Outcomes</Label>
+							<Label for="learning-outcomes" class="mb-2">អ្វីដែលសិស្សនឹងទទួលបាន</Label>
 							<Textarea
 									id="learning-outcomes"
 									bind:value={form.learningOutcomes}
@@ -340,7 +385,7 @@ Deploy to production"
 							</div>
 
 						<div>
-							<Label for="prerequisites" class="mb-2">Prerequisites</Label>
+							<Label for="prerequisites" class="mb-2">ចំណេះដឹងត្រូវមានជាមុន</Label>
 							<Textarea
 									id="prerequisites"
 									bind:value={form.prerequisites}
@@ -356,7 +401,7 @@ Familiarity with command line"
 							</div>
 
 						<div>
-							<Label for="tags" class="mb-2">Tags</Label>
+							<Label for="tags" class="mb-2">ពាក្យគន្លឹះ</Label>
 							<Input
 									id="tags"
 									bind:value={form.tags}
@@ -371,19 +416,19 @@ Familiarity with command line"
 					<!-- Pricing & Settings -->
 					<Card>
 						<CardHeader>
-							<CardTitle>Pricing & Settings</CardTitle>
+							<CardTitle>តម្លៃ និងការកំណត់</CardTitle>
 						</CardHeader>
 						<CardContent class="space-y-6">
 						<fieldset>
-							<legend class="block text-sm font-medium text-foreground mb-3">Course Type</legend>
+							<legend class="block text-sm font-medium text-foreground mb-3">ប្រភេទវគ្គសិក្សា</legend>
 							<RadioGroup.Root bind:value={form.level} class="flex gap-4">
 								<div class="flex items-center gap-2">
 									<RadioGroup.Item value="free" id="free" />
-									<Label for="free" class="font-normal cursor-pointer">Free Course</Label>
+									<Label for="free" class="font-normal cursor-pointer">វគ្គឥតគិតថ្លៃ</Label>
 								</div>
 								<div class="flex items-center gap-2">
 									<RadioGroup.Item value="premium" id="premium" />
-									<Label for="premium" class="font-normal cursor-pointer">Premium Course</Label>
+									<Label for="premium" class="font-normal cursor-pointer">វគ្គបង់ប្រាក់</Label>
 								</div>
 							</RadioGroup.Root>
 						</fieldset>
@@ -426,8 +471,8 @@ Familiarity with command line"
 										class="mt-1"
 									/>
 									<Label for="is-published" class="cursor-pointer">
-										<span class="font-medium">Publish immediately</span>
-										<p class="text-sm text-muted-foreground font-normal">Make this course visible to students</p>
+										<span class="font-medium">បោះពុម្ពផ្សាយភ្លាម</span>
+										<p class="text-sm text-muted-foreground font-normal">ឲ្យសិស្សអាចមើលឃើញវគ្គនេះ</p>
 									</Label>
 								</div>
 
@@ -438,8 +483,8 @@ Familiarity with command line"
 										class="mt-1"
 									/>
 									<Label for="is-featured" class="cursor-pointer">
-										<span class="font-medium">Feature this course</span>
-										<p class="text-sm text-muted-foreground font-normal">Highlight in featured courses section</p>
+										<span class="font-medium">ដាក់ជាវគ្គពិសេស</span>
+										<p class="text-sm text-muted-foreground font-normal">បង្ហាញក្នុងផ្នែកវគ្គពិសេស</p>
 									</Label>
 								</div>
 							</div>
@@ -452,10 +497,10 @@ Familiarity with command line"
 							<div class="flex items-center justify-between">
 								<div class="flex gap-3">
 									<Button variant="outline" onclick={handleCancel}>
-										Cancel
+										បោះបង់
 									</Button>
 									<Button variant="outline" onclick={handleReset}>
-										Reset Form
+										សម្អាតទម្រង់
 									</Button>
 								</div>
 								<Button 
@@ -463,7 +508,7 @@ Familiarity with command line"
 									disabled={!isValid || submitting}
 									class="px-8"
 								>
-									{submitting ? 'Creating Course...' : 'Create Course'}
+									{submitting ? 'កំពុងបង្កើតវគ្គ...' : 'បង្កើតវគ្គសិក្សា'}
 								</Button>
 							</div>
 						</CardContent>
@@ -495,7 +540,7 @@ Familiarity with command line"
 								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
 							</svg>
 							<div>
-								<h3 class="text-sm font-medium text-destructive">Error Creating Course</h3>
+								<h3 class="text-sm font-medium text-destructive">មិនអាចបង្កើតវគ្គសិក្សាបាន</h3>
 								<p class="text-sm text-destructive/90 mt-1">{error}</p>
 							</div>
 						</div>
