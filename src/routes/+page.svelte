@@ -1,0 +1,190 @@
+<script lang="ts">
+	import { Button, Card, CardDescription, CardHeader, CardTitle } from '$lib/components/ui'
+	import { authState } from '$lib/auth.svelte'
+	import { BookOpen, Users, Star, Github, Flame, Rocket } from 'lucide-svelte'
+	import { getPath } from '$lib/utils/navigation'
+	import * as m from '$lib/paraglide/messages'
+</script>
+
+<svelte:head>
+	<title>Welcome to Open-EDU</title>
+	<meta name="description" content="Transform your learning journey with Open-EDU - quality courses for everyone" />
+</svelte:head>
+
+<!-- Hero Section -->
+<section class="py-20 px-4 text-center bg-background">
+	<div class="container mx-auto max-w-4xl">
+		<h1 class="text-4xl md:text-6xl font-bold tracking-tight mb-6 text-foreground">
+			{m.home_hero_title()} 
+			<span class="text-primary">{m.home_hero_titleHighlight()}</span>
+		</h1>
+		<p class="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+			{m.home_hero_subtitle()}
+		</p>
+		<div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+		{#if authState.user}
+			<div class="flex flex-col sm:flex-row gap-4">
+				<Button size="lg" class="text-lg px-8">
+					<a href={getPath('/dashboard')}>{m.home_hero_dashboard()}</a>
+				</Button>
+				<Button variant="outline" size="lg" class="text-lg px-8">
+					<a href={getPath('/courses')}>{m.home_hero_browseCourses()}</a>
+				</Button>
+			</div>
+		{:else}
+			<div class="flex flex-col sm:flex-row gap-4">
+				<Button size="lg" class="text-lg px-8">
+					<a href={getPath('/auth/login')}>{m.home_hero_startLearning()}</a>
+				</Button>
+				<Button variant="outline" size="lg" class="text-lg px-8">
+					<a href={getPath('/courses')}>{m.home_hero_exploreCourses()}</a>
+				</Button>
+			</div>
+		{/if}
+		</div>
+	</div>
+</section>
+
+<!-- Features Section -->
+<section class="py-20 px-4 bg-muted">
+	<div class="container mx-auto max-w-7xl">
+		<div class="text-center mb-16">
+			<h2 class="text-3xl font-bold text-foreground mb-4">{m.home_features_title()}</h2>
+			<p class="text-xl text-muted-foreground max-w-2xl mx-auto">
+				{m.home_features_subtitle()}
+			</p>
+		</div>
+		
+		<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+			<Card class="card-hover">
+				<CardHeader class="text-center">
+					<div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-4">
+						<BookOpen class="h-6 w-6 text-primary" />
+					</div>
+					<CardTitle>{m.home_features_expertCourses()}</CardTitle>
+					<CardDescription>
+						{m.home_features_expertCoursesDesc()}
+					</CardDescription>
+				</CardHeader>
+			</Card>
+			
+			<Card class="card-hover">
+				<CardHeader class="text-center">
+					<div class="w-12 h-12 bg-secondary/10 rounded-lg flex items-center justify-center mx-auto mb-4">
+						<Users class="h-6 w-6 text-secondary-foreground" />
+					</div>
+					<CardTitle>{m.home_features_interactive()}</CardTitle>
+					<CardDescription>
+						{m.home_features_interactiveDesc()}
+					</CardDescription>
+				</CardHeader>
+			</Card>
+			
+			<Card class="card-hover">
+				<CardHeader class="text-center">
+					<div class="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center mx-auto mb-4">
+						<Star class="h-6 w-6 text-accent-foreground" />
+					</div>
+					<CardTitle>{m.home_features_flexiblePace()}</CardTitle>
+					<CardDescription>
+						{m.home_features_flexiblePaceDesc()}
+					</CardDescription>
+				</CardHeader>
+			</Card>
+		</div>
+	</div>
+</section>
+
+<!-- Platform Features Section -->
+<section class="py-20 px-4 bg-primary">
+	<div class="container mx-auto max-w-7xl">
+		<div class="text-center mb-12">
+			<h2 class="text-3xl md:text-4xl font-bold text-primary-foreground mb-3">
+				{m.home_platform_title()}
+			</h2>
+			<p class="text-lg text-primary-foreground/80 max-w-2xl mx-auto">
+				{m.home_platform_subtitle()}
+			</p>
+		</div>
+		
+		<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+			<!-- Feature 1: Open Source -->
+			<div class="p-8 rounded-xl bg-primary-foreground/10 backdrop-blur-sm hover:bg-primary-foreground/20 transition-all duration-300 cursor-pointer group">
+				<div class="flex justify-center mb-6">
+					<div class="w-16 h-16 rounded-full bg-primary-foreground/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+						<Github class="w-8 h-8 text-primary-foreground" />
+					</div>
+				</div>
+			<h3 class="text-xl font-bold text-primary-foreground mb-3 text-center">
+				{m.home_platform_opensource()}
+			</h3>
+			<p class="text-primary-foreground/90 text-center mb-4 leading-relaxed">
+				{m.home_platform_opensourceDesc()}
+			</p>
+			<div class="text-center">
+				<a href="https://github.com/koosty/open-edu" 
+				   target="_blank"
+				   rel="noopener noreferrer"
+				   class="inline-flex items-center text-primary-foreground/80 hover:text-primary-foreground text-sm font-medium transition-colors">
+					{m.home_platform_viewGithub()}
+				</a>
+			</div>
+			</div>
+			
+			<!-- Feature 2: Firebase-Powered -->
+			<div class="p-8 rounded-xl bg-primary-foreground/10 backdrop-blur-sm hover:bg-primary-foreground/20 transition-all duration-300 cursor-pointer group">
+				<div class="flex justify-center mb-6">
+					<div class="w-16 h-16 rounded-full bg-primary-foreground/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+						<Flame class="w-8 h-8 text-primary-foreground" />
+					</div>
+				</div>
+			<h3 class="text-xl font-bold text-primary-foreground mb-3 text-center">
+				{m.home_platform_firebase()}
+			</h3>
+			<p class="text-primary-foreground/90 text-center mb-4 leading-relaxed">
+				{m.home_platform_firebaseDesc()}
+			</p>
+			<div class="text-center">
+				<span class="inline-flex items-center text-primary-foreground/80 text-sm font-medium">
+					{m.home_platform_serverless()}
+				</span>
+			</div>
+			</div>
+			
+			<!-- Feature 3: Deploy Anywhere -->
+			<div class="p-8 rounded-xl bg-primary-foreground/10 backdrop-blur-sm hover:bg-primary-foreground/20 transition-all duration-300 cursor-pointer group">
+				<div class="flex justify-center mb-6">
+					<div class="w-16 h-16 rounded-full bg-primary-foreground/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+						<Rocket class="w-8 h-8 text-primary-foreground" />
+					</div>
+				</div>
+			<h3 class="text-xl font-bold text-primary-foreground mb-3 text-center">
+				{m.home_platform_deploy()}
+			</h3>
+			<p class="text-primary-foreground/90 text-center mb-4 leading-relaxed">
+				{m.home_platform_deployDesc()}
+			</p>
+			<div class="text-center">
+				<span class="inline-flex items-center text-primary-foreground/80 text-sm font-medium">
+					{m.home_platform_deployTime()}
+				</span>
+			</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-20 px-4 bg-background">
+	<div class="container mx-auto max-w-4xl text-center">
+		<h2 class="text-3xl font-bold text-foreground mb-4">{m.home_cta_title()}</h2>
+		<p class="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+			{m.home_cta_subtitle()}
+		</p>
+		{#if !authState.user}
+			<Button size="lg" class="text-lg px-8">
+				<a href={getPath('/auth/login')}>{m.home_cta_signUp()}</a>
+			</Button>
+		{/if}
+	</div>
+</section>
