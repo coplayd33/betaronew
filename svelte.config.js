@@ -18,7 +18,8 @@ const config = {
 			strict: false
 		}),
 		paths: {
-			base: dev ? '' : '/open-edu'
+			// GitHub Pages uses /open-edu; Firebase Hosting serves from the domain root.
+			base: dev ? '' : (process.env.PUBLIC_BASE_PATH ?? '/open-edu')
 		}
 	}
 };
