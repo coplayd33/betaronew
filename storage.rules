@@ -1,0 +1,12 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Learning resources are public to learners; only the owner account can upload,
+    // replace, or delete files used by the course editor.
+    match /course-resources/{courseId}/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.email == "swen93562@gmail.com";
+    }
+  }
+}

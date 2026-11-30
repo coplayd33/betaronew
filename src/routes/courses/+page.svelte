@@ -48,10 +48,7 @@
 	let isManualFilterChange = false
 	
 	// Filter options (excluding 'all' since we'll use checkboxes)
-	const categories = [
-		'Programming', 'Web Development', 'Data Science', 
-		'Design', 'Marketing', 'Business', 'Artificial Intelligence'
-	]
+	const categories = ['គណិតវិទ្យា', 'ភាសាខ្មែរ', 'ភាសាអង់គ្លេស', 'វិទ្យាសាស្ត្រ', 'ប្រវត្តិសាស្ត្រ', 'វប្បធម៌ខ្មែរ']
 	
 	const difficulties = ['Beginner', 'Intermediate', 'Advanced'] as const
 	const levels = ['free', 'premium'] as const
@@ -173,6 +170,7 @@
 				categories: selectedCategories.length > 0 ? selectedCategories : undefined,
 				difficulties: selectedDifficulties.length > 0 ? selectedDifficulties : undefined,
 				levels: selectedLevels.length > 0 ? selectedLevels : undefined,
+				search: searchQuery.trim() || undefined,
 				isPublished: true
 			}
 			
