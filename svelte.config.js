@@ -2,6 +2,10 @@ import adapter from '@sveltejs/adapter-static';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 
 const dev = process.argv.includes('dev');
+const configuredBasePath = process.env.PUBLIC_BASE_PATH;
+const resolvedBasePath = configuredBasePath === '__ROOT__'
+	? ''
+	: (configuredBasePath === undefined ? '/open-edu' : configuredBasePath);
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
@@ -19,7 +23,7 @@ const config = {
 		}),
 		paths: {
 			// GitHub Pages uses /open-edu; Firebase Hosting serves from the domain root.
-			base: dev ? '' : (process.env.PUBLIC_BASE_PATH ?? '/open-edu')
+			base: dev ? '' : resolvedBasePath
 		}
 	}
 };
