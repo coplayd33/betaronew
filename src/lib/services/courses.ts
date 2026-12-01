@@ -131,28 +131,21 @@ export class CourseService {
         );
       }
 
-      // Apply sorting
-      queryConstraints.push(orderBy(sort.field, sort.direction));
-
-      // Apply pagination - if searching, get more results for client-side filtering
-      const fetchLimit = filters.search
-        ? Math.max(pagination.limit * 3, 50)
-        : pagination.limit + 1;
+      // Fetch matching courses first, then filter and sort in the client. This avoids
+      // requiring a new Firestore composite index for every filter combination.
+      const fetchLimit = Math.max(pagination.limit * 3, 50);
       queryConstraints.push(firestoreLimit(fetchLimit));
 
       const q = query(courseQuery, ...queryConstraints);
       const snapshot = await getDocs(q);
 
       const allCourses: Course[] = [];
-      let hasMoreDocs = false;
+      const hasMoreDocs = snapshot.docs.length === fetchLimit;
 
       snapshot.docs.forEach((doc, index) => {
-        if (index < fetchLimit - 1) {
+        if (index < fetchLimit) {
           const data = convertTimestamps({ id: doc.id, ...doc.data() });
           allCourses.push(courseSchema.parse(data));
-        } else if (!filters.search) {
-          // Only set hasMore for non-search queries
-          hasMoreDocs = true;
         }
       });
 
@@ -187,6 +180,14 @@ export class CourseService {
           return difficultyMatch && levelMatch;
         });
       }
+
+      filteredCourses.sort((first, second) => {
+        const field = sort.field as keyof Course;
+        const firstValue = first[field] ?? 0;
+        const secondValue = second[field] ?? 0;
+        const comparison = String(firstValue).localeCompare(String(secondValue), undefined, { numeric: true });
+        return sort.direction === 'asc' ? comparison : -comparison;
+      });
 
       // Apply pagination to filtered results
       const startIndex = (pagination.page - 1) * pagination.limit;

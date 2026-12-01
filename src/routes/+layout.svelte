@@ -200,4 +200,9 @@
 	@media (max-width: 1050px) { .desktop-nav { gap: .8rem; } .desktop-nav a { font-size: .76rem; } }
 	@media (max-width: 900px) { .desktop-nav { display: none; } .mobile-toggle { display: inline-flex; } .header-actions { margin-left: auto; } .dashboard-link, .login-link { display: none; } .mobile-nav { display: grid; gap: .25rem; width: min(100% - 2.5rem, 74rem); margin: 0 auto; padding: .8rem 0 1.1rem; border-top: 1px solid #e3eaf0; } .mobile-nav a { padding: .78rem .15rem; color: #244d83; font-family: 'Noto Sans Khmer', 'Khmer OS', sans-serif; font-size: .95rem; font-weight: 750; text-decoration: none; } .mobile-nav .mobile-login { display: inline-flex; width: max-content; margin-top: .35rem; padding: .65rem .9rem; border-radius: .45rem; background: #104797; color: #fff; } .admin-link { display: inline-flex; align-items: center; gap: .4rem; } }
 	@media (max-width: 680px) { .header-inner, .footer-inner, .footer-base { width: min(100% - 1.5rem, 74rem); } .header-actions :global(button:not(.mobile-toggle)) { display: none; } .footer-inner { grid-template-columns: repeat(2, 1fr); padding: 2.5rem 0; } .footer-brand { grid-column: 1 / -1; } .footer-base { flex-direction: column; } }
+	:global(.dark) .site-shell { background: #080b12; color: #f8fafc; }
+	:global(.dark) .site-header { background: rgba(8, 11, 18, .96); border-color: #263246; }
+	:global(.dark) .brand, :global(.dark) .desktop-nav a { color: #f8fafc; }
+	:global(.dark) .site-footer { background: #0d121c; border-color: #263246; }
+	:global(.dark) .footer-inner h2, :global(.dark) .footer-inner a, :global(.dark) .footer-brand p, :global(.dark) .footer-base { color: #f8fafc; }
 </style>
