@@ -25,8 +25,29 @@ service cloud.firestore {
       allow delete: if isOwner();
     }
 
-    // Course content remains readable to visitors. Only the owner can alter
-    // course data, lessons, and any learning records.
+    // App and post records back the public publishing experience. Writes remain
+    // owner-only; signed-in readers can leave a short comment under an App.
+    match /apps/{appId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    match /posts/{postId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    match /appComments/{commentId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.body is string
+        && request.resource.data.body.size() > 0
+        && request.resource.data.body.size() <= 2000;
+      allow update, delete: if isOwner();
+    }
+
+    // Existing learning content remains public. Only the owner can alter it.
     match /{document=**} {
       allow read: if true;
       allow write: if isOwner();
