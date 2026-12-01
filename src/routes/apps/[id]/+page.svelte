@@ -5,7 +5,8 @@
   import { addAppComment, getApp, listAppComments, type AppComment, type PublishedApp } from '$lib/services/published-content'
   let app = $state<PublishedApp | null>(null); let comments = $state<AppComment[]>([]); let loading = $state(true); let body = $state(''); let error = $state('')
   const appId = $derived(page.params.id)
-  onMount(async () => { try { app = await getApp(appId); comments = await listAppComments(appId) } catch { error = 'មិនអាចទាញយកព័ត៌មាន App បានទេ។' } finally { loading = false } })
+  onMount(() => { void loadApp() })
+  async function loadApp() { try { app = await getApp(appId); comments = await listAppComments(appId) } catch { error = 'មិនអាចទាញយកព័ត៌មាន App បានទេ។' } finally { loading = false } }
   async function comment() { if (!authState.user) { error = 'សូមចូលគណនីសិន មុនបញ្ចេញមតិ។'; return } if (!body.trim()) return; try { await addAppComment({ appId, userId: authState.user.id, authorName: authState.user.displayName || authState.user.email, body: body.trim() }); body = ''; comments = await listAppComments(appId) } catch { error = 'មិនអាចបញ្ចេញមតិបានទេ។' } }
 </script>
 <svelte:head><title>{app ? `${app.name} | Download App` : 'Download App'}</title></svelte:head>

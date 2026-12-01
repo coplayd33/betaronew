@@ -4,7 +4,8 @@
   let apps = $state<PublishedApp[]>([])
   let loading = $state(true)
   let error = $state('')
-  onMount(async () => { try { apps = await listApps() } catch { error = 'មិនអាចទាញយកបញ្ជី App បានទេ។' } finally { loading = false } })
+  onMount(() => { void loadApps() })
+  async function loadApps() { try { apps = await listApps() } catch { error = 'មិនអាចទាញយកបញ្ជី App បានទេ។' } finally { loading = false } }
 </script>
 <svelte:head><title>Download App | បេតារូ</title></svelte:head>
 <main class="shell"><p class="eyebrow">APP STORE</p><h1>Download App</h1><p>ស្វែងរកកម្មវិធីដែលបង្កើតដោយ បេតារូ ហើយទាញយកដោយផ្ទាល់។</p>

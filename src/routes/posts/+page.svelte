@@ -5,7 +5,8 @@
   let posts = $state<PublishedPost[]>([]); let loading = $state(true); let error = $state('')
   const type = $derived(page.url.searchParams.get('type') === 'culture' ? 'culture' : page.url.searchParams.get('type') === 'lesson' ? 'lesson' : undefined)
   const title = $derived(type === 'culture' ? 'វប្បធម៌ខ្មែរ' : type === 'lesson' ? 'មេរៀន និងឯកសារ' : 'អត្ថបទថ្មីៗ')
-  onMount(async () => { try { posts = await listPosts(type) } catch { error = 'មិនអាចទាញយកអត្ថបទបានទេ។' } finally { loading = false } })
+  onMount(() => { void loadPosts() })
+  async function loadPosts() { try { posts = await listPosts(type) } catch { error = 'មិនអាចទាញយកអត្ថបទបានទេ។' } finally { loading = false } }
 </script>
 <svelte:head><title>{title} | បេតារូ</title></svelte:head>
 <main class="shell"><p class="eyebrow">បេតារូ</p><h1>{title}</h1><p>អានអត្ថបទ និងឯកសារដែលបានរៀបចំឱ្យងាយស្រួលអាន។</p>{#if loading}<p>កំពុងទាញយក...</p>{:else if error}<p class="error">{error}</p>{:else if posts.length === 0}<p class="empty">មិនទាន់មានអត្ថបទដែលបានបោះពុម្ពផ្សាយទេ។</p>{:else}<div class="grid">{#each posts as post}<a href={`/posts/${post.id}`} class="card">{#if post.images[0]}<img src={post.images[0]} alt={post.title} />{/if}<div><span>{post.type === 'culture' ? 'វប្បធម៌ខ្មែរ' : 'មេរៀន'}</span><h2 style:color={post.titleColor} style:font-family={post.titleFont}>{post.title}</h2><p>{post.description}</p></div></a>{/each}</div>{/if}</main>
