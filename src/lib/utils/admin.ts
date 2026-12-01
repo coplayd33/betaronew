@@ -1,23 +1,23 @@
-// Admin access control utilities for Open-EDU v1.1.0
-// Handles role verification and admin route protection
+// Admin access control utilities. Only the configured site owner can manage content.
 
 import { authState } from "$lib/auth.svelte";
 import type { User } from "$lib/types";
+
+const OWNER_EMAIL = "swen93562@gmail.com";
 
 /**
  * Check if the current user has admin privileges
  */
 export function isAdmin(user?: User | null): boolean {
   const currentUser = user ?? authState.user;
-  return currentUser?.role === "admin" || currentUser?.role === "instructor";
+  return currentUser?.email?.toLowerCase() === OWNER_EMAIL;
 }
 
 /**
  * Check if the current user has instructor privileges
  */
 export function isInstructor(user?: User | null): boolean {
-  const currentUser = user ?? authState.user;
-  return currentUser?.role === "instructor" || currentUser?.role === "admin";
+  return isAdmin(user);
 }
 
 /**
@@ -31,8 +31,7 @@ export function canManageCourses(user?: User | null): boolean {
  * Check if user can manage all courses (admin only)
  */
 export function canManageAllCourses(user?: User | null): boolean {
-  const currentUser = user ?? authState.user;
-  return currentUser?.role === "admin";
+  return isAdmin(user);
 }
 
 /**
@@ -46,15 +45,7 @@ export function canManageCourse(
 
   if (!currentUser) return false;
 
-  // Admins can manage any course
-  if (currentUser.role === "admin") return true;
-
-  // Instructors can only manage their own courses
-  if (currentUser.role === "instructor") {
-    return currentUser.id === courseInstructorId;
-  }
-
-  return false;
+  return isAdmin(currentUser);
 }
 
 /**

@@ -9,7 +9,7 @@
 	import { Badge } from '$lib/components/ui/badge'
 	import type { Course } from '$lib/types'
 	import Loading from '$lib/components/Loading.svelte'
-	import { Plus, BookOpen, Users, CheckCircle, Star, User } from 'lucide-svelte'
+import { Plus, BookOpen, Users, CheckCircle, Star, User, Upload } from 'lucide-svelte'
 
 	// State management
 	let loading = $state(true)
@@ -187,6 +187,10 @@
 					<Button onclick={() => navigate('/admin/courses/new')} class="flex items-center gap-2">
 						<Plus class="w-5 h-5" />
 						Create Course
+					</Button>
+					<Button variant="outline" onclick={() => navigate('/admin/publish')} class="flex items-center gap-2">
+						<Upload class="w-5 h-5" />
+						Publish App or Post
 					</Button>
 				</div>
 			</div>
@@ -385,6 +389,10 @@
 							<Button onclick={() => navigate('/admin/courses/new')} class="w-full justify-start">
 								<Plus class="w-4 h-4 mr-2" />
 								Create New Course
+							</Button>
+							<Button onclick={() => navigate('/admin/publish')} variant="outline" class="w-full justify-start">
+								<Upload class="w-4 h-4 mr-2" />
+								Publish App or Post
 							</Button>
 							<Button variant="outline" onclick={() => navigate('/admin/analytics')} class="w-full justify-start">
 								<svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

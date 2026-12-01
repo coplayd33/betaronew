@@ -31,9 +31,7 @@ function mapFirebaseUser(firebaseUser: FirebaseUser, userData?: Record<string, u
       firebaseUser.metadata.lastSignInTime || new Date().toISOString(),
 
     // v1.1.0 additions with defaults
-    role: isOwner(firebaseUser)
-      ? "admin"
-      : (userData?.role as "student" | "instructor" | "admin") || "student",
+    role: isOwner(firebaseUser) ? "admin" : "student",
     enrolledCourses: (userData?.enrolledCourses as string[]) || [],
     completedCourses: (userData?.completedCourses as string[]) || [],
     achievements: (userData?.achievements as string[]) || [],

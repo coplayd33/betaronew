@@ -157,7 +157,7 @@
 		<p>
 			ការសិក្សាមិនមែនជាការទទួលយកចំណេះដឹងតែប៉ុណ្ណោះទេ។ វាជាការយល់ដឹងពីអ្វីដែលធ្វើឱ្យយើងជាយើង។
 		</p>
-		<a href={getPath('/courses')} class="culture-link">មើលវគ្គសិក្សាទាំងអស់ <ArrowRight size={18} aria-hidden="true" /></a>
+		<a href={getPath('/posts?type=culture')} class="culture-link">មើលអត្ថបទវប្បធម៌ទាំងអស់ <ArrowRight size={18} aria-hidden="true" /></a>
 	</div>
 	<div class="culture-grid">
 		{#each cultureStories as story, index}

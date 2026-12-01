@@ -80,7 +80,9 @@
 			<nav class="desktop-nav" aria-label="ការរុករកមេ">
 				<a href={homePath} class:active={page.url.pathname === '/'}>ទំព័រដើម</a>
 				<a href={getPath('/courses')} class:active={page.url.pathname.startsWith('/courses')}>វគ្គសិក្សា</a>
-				<a href={homeAnchor('#culture')}>វប្បធម៌</a>
+				<a href={getPath('/posts?type=culture')} class:active={page.url.searchParams.get('type') === 'culture'}>វប្បធម៌</a>
+				<a href={getPath('/posts?type=lesson')} class:active={page.url.searchParams.get('type') === 'lesson'}>មេរៀន</a>
+				<a href={getPath('/apps')} class:active={page.url.pathname.startsWith('/apps')}>Download App</a>
 				<a href={courseHref('?levels=free')}>ធនធាន</a>
 				<a href={homeAnchor('#about')}>អំពីយើង</a>
 				{#if authState.user}
@@ -120,7 +122,9 @@
 			<nav class="mobile-nav" aria-label="ការរុករកលើទូរសព្ទ">
 				<a href={homePath} onclick={closeMobileMenu}>ទំព័រដើម</a>
 				<a href={getPath('/courses')} onclick={closeMobileMenu}>វគ្គសិក្សា</a>
-				<a href={homeAnchor('#culture')} onclick={closeMobileMenu}>វប្បធម៌</a>
+				<a href={getPath('/posts?type=culture')} onclick={closeMobileMenu}>វប្បធម៌</a>
+				<a href={getPath('/posts?type=lesson')} onclick={closeMobileMenu}>មេរៀន</a>
+				<a href={getPath('/apps')} onclick={closeMobileMenu}>Download App</a>
 				<a href={courseHref('?levels=free')} onclick={closeMobileMenu}>ធនធាន</a>
 				<a href={homeAnchor('#about')} onclick={closeMobileMenu}>អំពីយើង</a>
 				{#if authState.user}
@@ -149,11 +153,13 @@
 				<div>
 					<h2>សិក្សា</h2>
 					<a href={getPath('/courses')}>វគ្គសិក្សា</a>
+					<a href={getPath('/apps')}>Download App</a>
 					<a href={courseHref('?levels=free')}>ធនធានឥតគិតថ្លៃ</a>
 				</div>
 				<div>
 					<h2>ស្វែងយល់</h2>
-					<a href={homeAnchor('#culture')}>វប្បធម៌</a>
+					<a href={getPath('/posts?type=culture')}>វប្បធម៌</a>
+					<a href={getPath('/posts?type=lesson')}>មេរៀន</a>
 					<a href={homeAnchor('#about')}>អំពីយើង</a>
 				</div>
 				<div>
