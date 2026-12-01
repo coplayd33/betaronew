@@ -85,6 +85,9 @@
 				<a href={homeAnchor('#about')}>អំពីយើង</a>
 				{#if authState.user}
 					<a href={getPath('/dashboard')} class:active={page.url.pathname === '/dashboard'}>ផ្ទាំងគ្រប់គ្រង</a>
+					{#if isAdmin(authState.user)}
+						<a href={getPath('/admin')} class:active={page.url.pathname.startsWith('/admin')}>អ្នកគ្រប់គ្រង</a>
+					{/if}
 				{/if}
 			</nav>
 
