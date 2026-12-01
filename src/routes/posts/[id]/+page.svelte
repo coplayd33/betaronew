@@ -4,7 +4,7 @@
   import { getPost, type PublishedPost } from '$lib/services/published-content'
   let post = $state<PublishedPost | null>(null); let loading = $state(true); let error = $state('')
   onMount(() => { void loadPost() })
-  async function loadPost() { try { post = await getPost(page.params.id) } catch { error = 'មិនអាចទាញយកអត្ថបទបានទេ។' } finally { loading = false } }
+  async function loadPost() { try { post = await getPost(page.params.id ?? '') } catch { error = 'មិនអាចទាញយកអត្ថបទបានទេ។' } finally { loading = false } }
 </script>
 <svelte:head><title>{post?.title || 'អត្ថបទ'} | បេតារូ</title></svelte:head>
 {#if loading}<main class="shell">កំពុងទាញយក...</main>{:else if !post}<main class="shell">{error || 'រកមិនឃើញអត្ថបទនេះទេ។'}</main>{:else}<main class="shell"><a href={post.type === 'culture' ? '/#culture' : '/courses'}>← ត្រឡប់ក្រោយ</a><p class="eyebrow">{post.type === 'culture' ? 'វប្បធម៌ខ្មែរ' : 'មេរៀន'}</p><h1 style:color={post.titleColor} style:font-family={post.titleFont}>{post.title}</h1><p class="body">{post.description}</p>{#if post.images.length}<div class="gallery">{#each post.images as image, index}<img src={image} alt={`${post.title} រូបភាព ${index + 1}`} />{/each}</div>{/if}</main>{/if}
