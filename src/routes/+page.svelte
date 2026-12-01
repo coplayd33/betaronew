@@ -349,4 +349,13 @@
 		.culture-card { padding: 1.05rem; }
 		.about-section { margin-bottom: 2.5rem; padding: 1.3rem; gap: 1rem; }
 	}
+
+	@media (max-width: 390px) {
+		.hero-shell { padding-block: 3rem; }
+		.hero-description { margin-block: 1rem 1.4rem; line-height: 1.75; }
+		.hero-actions { align-items: stretch; gap: .75rem; }
+		.primary-action, .text-action { width: 100%; justify-content: center; }
+		.culture-card { grid-template-columns: auto 1fr; }
+		.culture-card :global(svg:last-child) { display: none; }
+	}
 </style>

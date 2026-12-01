@@ -116,12 +116,35 @@
 }
 
 @layer base {
+  html {
+    overflow-x: hidden;
+  }
+
   * {
     @apply border-border outline-ring/50;
+    min-width: 0;
   }
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-khmer-text);
+    min-width: 320px;
+    overflow-x: hidden;
+  }
+
+  img, video, canvas, svg {
+    max-width: 100%;
+  }
+
+  img, video {
+    height: auto;
+  }
+
+  pre, code, table {
+    max-width: 100%;
+  }
+
+  pre, .overflow-auto {
+    overscroll-behavior-inline: contain;
   }
 }
 
@@ -139,4 +162,21 @@ button:not([data-slot='select-trigger']) {
 button:not([data-slot='select-trigger']):active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 color-mix(in oklab, currentColor 18%, transparent);
+}
+
+@media (max-width: 430px) {
+  button, input, select, textarea {
+    min-height: 44px;
+  }
+
+  [class*='container'] {
+    padding-inline: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
 }
