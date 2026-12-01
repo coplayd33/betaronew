@@ -1,5 +1,7 @@
 {
-  "projects": {},
+  "projects": {
+    "default": "rovistar-48ad9"
+  },
   "targets": {},
   "etags": {}
 }

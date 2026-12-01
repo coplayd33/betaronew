@@ -148,7 +148,7 @@
         <div class="two-columns">
           <label>តំណភ្ជាប់ Download App
             <input bind:value={app.downloadUrl} type="url" required placeholder="https://...apk" />
-            <input type="file" accept=".apk,application/vnd.android.package-archive,application/octet-stream" onchange={(event) => uploadFile(event, 'apps', (url) => app.downloadUrl = url)} />
+            <input type="file" accept=".apk,.zip,application/vnd.android.package-archive,application/zip,application/octet-stream" onchange={(event) => uploadFile(event, 'apps', (url) => app.downloadUrl = url)} />
           </label>
           <label>Version <input bind:value={app.version} placeholder="1.0.0" /></label>
         </div>
