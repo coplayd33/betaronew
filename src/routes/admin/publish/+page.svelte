@@ -3,6 +3,8 @@
   import { authState } from '$lib/auth.svelte'
   import { isAdmin } from '$lib/utils/admin'
   import { saveApp, savePost, type PublishedPost } from '$lib/services/published-content'
+  import { storage } from '$lib/firebase'
+  import { getDownloadURL, ref, uploadBytes } from 'firebase/storage'
 
   type Mode = 'app' | PublishedPost['type']
   let mode = $state<Mode>('app')
@@ -46,6 +48,67 @@
       saving = false
     }
   }
+
+  async function uploadFile(event: Event, folder: 'apps' | 'posts', assign: (url: string) => void) {
+    const input = event.currentTarget as HTMLInputElement
+    const file = input.files?.[0]
+    if (!file) return
+
+    const maxSize = folder === 'apps' ? 100 * 1024 * 1024 : 20 * 1024 * 1024
+    if (file.size > maxSize) {
+      error = folder === 'apps' ? 'ឯកសារ App ត្រូវតែតូចជាង 100 MB។' : 'រូបភាពត្រូវតែតូចជាង 20 MB។'
+      input.value = ''
+      return
+    }
+
+    try {
+      saving = true
+      error = ''
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-')
+      const storageRef = ref(storage, `${folder}/${Date.now()}-${safeName}`)
+      await uploadBytes(storageRef, file, { contentType: file.type || 'application/octet-stream' })
+      assign(await getDownloadURL(storageRef))
+    } catch (cause) {
+      error = cause instanceof Error ? cause.message : 'មិនអាចអាប់ឡូតឯកសារបានទេ។'
+    } finally {
+      saving = false
+      input.value = ''
+    }
+  }
+
+  async function handleAppCoverUpload(event: Event) {
+    await uploadFile(event, 'apps', (url) => app.coverImage = url)
+  }
+
+  async function handleAppLogoUpload(event: Event) {
+    await uploadFile(event, 'apps', (url) => app.logoImage = url)
+  }
+
+  async function uploadPostImages(event: Event) {
+    const input = event.currentTarget as HTMLInputElement
+    const files = Array.from(input.files || [])
+    if (!files.length) return
+
+    saving = true
+    error = ''
+    for (const file of files) {
+      if (file.size > 20 * 1024 * 1024) {
+        error = 'រូបភាពត្រូវតែតូចជាង 20 MB។'
+        continue
+      }
+      try {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-')
+        const storageRef = ref(storage, `posts/${Date.now()}-${safeName}`)
+        await uploadBytes(storageRef, file, { contentType: file.type || 'application/octet-stream' })
+        const url = await getDownloadURL(storageRef)
+        post.imagesText = post.imagesText ? `${post.imagesText}\n${url}` : url
+      } catch (cause) {
+        error = cause instanceof Error ? cause.message : 'មិនអាចអាប់ឡូតរូបភាពបានទេ។'
+      }
+    }
+    saving = false
+    input.value = ''
+  }
 </script>
 
 <svelte:head><title>បោះពុម្ពផ្សាយ | បេតារូ</title></svelte:head>
@@ -71,11 +134,22 @@
         <label>សេចក្ដីសង្ខេប <input bind:value={app.summary} placeholder="ពិពណ៌នាខ្លីៗ" /></label>
         <label>ពិពណ៌នាលម្អិត <textarea bind:value={app.description} rows="7" placeholder="អាចសរសេរពីមួយអក្សររហូតដល់អត្ថបទវែងៗបាន"></textarea></label>
         <div class="two-columns">
-          <label>រូបភាពផ្ទៃខាងក្រោយ (URL) <input bind:value={app.coverImage} type="url" placeholder="https://..." /></label>
-          <label>រូប Logo (URL) <input bind:value={app.logoImage} type="url" placeholder="https://..." /></label>
+          <label>រូបភាពផ្ទៃខាងក្រោយ
+            <input type="file" accept="image/*" onchange={(event) => uploadFile(event, 'apps', (url) => app.coverImage = url)} />
+            <input bind:value={app.coverImage} type="url" placeholder="តំណរូបភាព (URL)" />
+          </label>
+          <label>រូប Logo
+            <input type="file" accept="image/*" onchange={(event) => uploadFile(event, 'apps', (url) => app.logoImage = url)} />
+            <input bind:value={app.logoImage} type="url" placeholder="តំណរូប Logo (URL)" />
+          </label>
         </div>
+        {#if app.coverImage}<img class="preview cover-preview" src={app.coverImage} alt="Cover preview" />{/if}
+        {#if app.logoImage}<img class="preview logo-preview" src={app.logoImage} alt="Logo preview" />{/if}
         <div class="two-columns">
-          <label>តំណភ្ជាប់ Download App <input bind:value={app.downloadUrl} type="url" required placeholder="https://...apk" /></label>
+          <label>តំណភ្ជាប់ Download App
+            <input bind:value={app.downloadUrl} type="url" required placeholder="https://...apk" />
+            <input type="file" accept=".apk,application/vnd.android.package-archive,application/octet-stream" onchange={(event) => uploadFile(event, 'apps', (url) => app.downloadUrl = url)} />
+          </label>
           <label>Version <input bind:value={app.version} placeholder="1.0.0" /></label>
         </div>
       {:else}
@@ -87,7 +161,10 @@
           </label>
         </div>
         <label>អត្ថបទ / ការពិពណ៌នា <textarea bind:value={post.description} rows="14" required placeholder="សរសេរមាតិកាបានវែងតាមតម្រូវការ..."></textarea></label>
-        <label>រូបភាពច្រើន (URL មួយក្នុងមួយបន្ទាត់) <textarea bind:value={post.imagesText} rows="7" placeholder="https://...\nhttps://..."></textarea></label>
+        <label>រូបភាពច្រើន
+          <input type="file" accept="image/*" multiple onchange={(event) => uploadPostImages(event)} />
+          <textarea bind:value={post.imagesText} rows="7" placeholder="អត្ថបទច្រើន URL មួយក្នុងមួយបន្ទាត់"></textarea>
+        </label>
       {/if}
       {#if mode === 'app'}
         <label class="checkbox"><input type="checkbox" bind:checked={app.isPublished} /> បោះពុម្ពផ្សាយភ្លាមៗ</label>
@@ -118,6 +195,11 @@
   .checkbox { display: flex; align-items: center; gap: .6rem; }
   .checkbox input { width: 1rem; height: 1rem; }
   .save { justify-self: start; border: 0; border-radius: .55rem; padding: .8rem 1.2rem; background: #f4b821; color: #17375f; font: 800 1rem var(--font-khmer-text); cursor: pointer; }
-  .save:disabled { opacity: .6; cursor: wait; }.error { color: #b42318; margin: 0; }.success { color: #15803d; margin: 0; }
-  @media (max-width: 600px) { .shell { width: min(100% - 1.25rem, 54rem); margin-top: 1.5rem; }.two-columns { grid-template-columns: 1fr; } }
+  .save:disabled { opacity: .6; cursor: wait; }
+  .preview { display: block; margin-top: .25rem; border: 1px solid #dce6ef; border-radius: .8rem; object-fit: cover; background: #eef4f9; }
+  .cover-preview { width: 100%; max-height: 14rem; }
+  .logo-preview { width: 5.5rem; height: 5.5rem; }
+  input[type='file'] { min-height: 44px; padding: .55rem; background: #fff; }
+  .error { color: #b42318; margin: 0; }
+  .success { color: #15803d; margin: 0; }
 </style>

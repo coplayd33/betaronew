@@ -245,6 +245,57 @@
 			textarea.setSelectionRange(newPosition, newPosition)
 		}, 0)
 	}
+
+	async function uploadLessonImage(event: Event) {
+		const input = event.currentTarget as HTMLInputElement
+		const file = input.files?.[0]
+		if (!file) return
+		if (file.size > 20 * 1024 * 1024) {
+			error = 'រូបភាពត្រូវតែតូចជាង 20 MB'
+			input.value = ''
+			return
+		}
+		try {
+			error = null
+			const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-')
+			const storageRef = ref(storage, `course-resources/${courseId}/lesson-${Date.now()}-${safeName}`)
+			await uploadBytes(storageRef, file, { contentType: file.type || 'application/octet-stream' })
+			form.imageUrl = await getDownloadURL(storageRef)
+		} catch (uploadError) {
+			error = uploadError instanceof Error ? uploadError.message : 'មិនអាចអាប់ឡូតរូបភាពបានទេ'
+		} finally {
+			input.value = ''
+		}
+	}
+
+	async function uploadAttachment(event: Event, index: number) {
+		const input = event.currentTarget as HTMLInputElement
+		const file = input.files?.[0]
+		if (!file) return
+		if (file.size > 20 * 1024 * 1024) {
+			error = 'ឯកសារត្រូវតែតូចជាង 20 MB'
+			input.value = ''
+			return
+		}
+		try {
+			error = null
+			const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-')
+			const storageRef = ref(storage, `course-resources/${courseId}/${Date.now()}-${safeName}`)
+			await uploadBytes(storageRef, file, { contentType: file.type || 'application/octet-stream' })
+			const url = await getDownloadURL(storageRef)
+			const attachment = form.attachments[index]
+			if (!attachment) return
+			attachment.name = attachment.name.trim() || file.name
+			attachment.url = url
+			attachment.size = file.size
+			attachment.type = file.type === 'application/pdf' ? 'pdf' : 'document'
+			attachment.uploadedAt = new Date().toISOString()
+		} catch (uploadError) {
+			error = uploadError instanceof Error ? uploadError.message : 'មិនអាចអាប់ឡូតឯកសារបានទេ'
+		} finally {
+			input.value = ''
+		}
+	}
 </script>
 
 <svelte:head>
@@ -401,14 +452,23 @@
 							</div>
 
 							<div>
-								<Label for="imageUrl" class="mb-2">Lesson Cover Image URL (optional)</Label>
-								<Input
-									id="imageUrl"
-									bind:value={form.imageUrl}
-									placeholder="https://example.com/lesson-cover.jpg"
-									class="w-full"
-								/>
-								<p class="text-xs text-muted-foreground mt-1">Paste a public image link. It will be displayed at the top of the lesson.</p>
+								<Label for="imageUrl" class="mb-2">Lesson Cover Image (optional)</Label>
+								<div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+									<Input
+										id="imageUrl"
+										bind:value={form.imageUrl}
+										placeholder="https://example.com/lesson-cover.jpg"
+										class="w-full"
+									/>
+									<Input
+										id="lesson-image-upload"
+										type="file"
+										accept="image/*"
+										onchange={uploadLessonImage}
+										class="w-full"
+									/>
+								</div>
+								<p class="text-xs text-muted-foreground mt-1">Upload an image or paste a public image URL.</p>
 								{#if form.imageUrl.trim()}
 									<img src={form.imageUrl} alt="Lesson cover preview" class="mt-3 h-40 w-full rounded-lg border border-border object-cover" />
 								{/if}
@@ -461,6 +521,10 @@
 											<option value="video">Video</option>
 											<option value="audio">Audio</option>
 										</select>
+									</div>
+									<div>
+										<Label for={`resource-upload-${index}`} class="mb-2">Upload File</Label>
+										<Input id={`resource-upload-${index}`} type="file" accept="application/pdf,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,image/*,video/*,audio/*" onchange={(event) => uploadAttachment(event, index)} />
 									</div>
 									<Button type="button" variant="outline" onclick={() => removeAttachment(index)}>Remove</Button>
 								</div>

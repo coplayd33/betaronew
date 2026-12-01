@@ -79,11 +79,10 @@
 
 			<nav class="desktop-nav" aria-label="ការរុករកមេ">
 				<a href={homePath} class:active={page.url.pathname === '/'}>ទំព័រដើម</a>
-				<a href={getPath('/courses')} class:active={page.url.pathname.startsWith('/courses')}>វគ្គសិក្សា</a>
+				<a href={getPath('/courses')} class:active={page.url.pathname.startsWith('/courses')}>ចំណេះដឹងទូទៅ</a>
 				<a href={getPath('/posts?type=culture')} class:active={page.url.searchParams.get('type') === 'culture'}>វប្បធម៌</a>
 				<a href={getPath('/posts?type=lesson')} class:active={page.url.searchParams.get('type') === 'lesson'}>មេរៀន</a>
 				<a href={getPath('/apps')} class:active={page.url.pathname.startsWith('/apps')}>Download App</a>
-				<a href={courseHref('?levels=free')}>ធនធាន</a>
 				<a href={homeAnchor('#about')}>អំពីយើង</a>
 				{#if authState.user}
 					<a href={getPath('/dashboard')} class:active={page.url.pathname === '/dashboard'}>ផ្ទាំងគ្រប់គ្រង</a>
@@ -119,13 +118,14 @@
 		</div>
 
 		{#if mobileMenuOpen}
+			<button type="button" class="mobile-backdrop" onclick={closeMobileMenu} aria-label="បិទម៉ឺនុយ"></button>
 			<nav class="mobile-nav" aria-label="ការរុករកលើទូរសព្ទ">
+				<div class="mobile-nav-head"><span class="brand"><span class="brand-mark"><BookOpen size={18} /></span><span>បេតារូ</span></span><button type="button" class="mobile-close" onclick={closeMobileMenu} aria-label="បិទម៉ឺនុយ"><X size={20} /></button></div>
 				<a href={homePath} onclick={closeMobileMenu}>ទំព័រដើម</a>
-				<a href={getPath('/courses')} onclick={closeMobileMenu}>វគ្គសិក្សា</a>
+				<a href={getPath('/courses')} onclick={closeMobileMenu}>ចំណេះដឹងទូទៅ</a>
 				<a href={getPath('/posts?type=culture')} onclick={closeMobileMenu}>វប្បធម៌</a>
 				<a href={getPath('/posts?type=lesson')} onclick={closeMobileMenu}>មេរៀន</a>
 				<a href={getPath('/apps')} onclick={closeMobileMenu}>Download App</a>
-				<a href={courseHref('?levels=free')} onclick={closeMobileMenu}>ធនធាន</a>
 				<a href={homeAnchor('#about')} onclick={closeMobileMenu}>អំពីយើង</a>
 				{#if authState.user}
 					<a href={getPath('/dashboard')} onclick={closeMobileMenu}>ផ្ទាំងគ្រប់គ្រង</a>
@@ -154,7 +154,6 @@
 					<h2>សិក្សា</h2>
 					<a href={getPath('/courses')}>វគ្គសិក្សា</a>
 					<a href={getPath('/apps')}>Download App</a>
-					<a href={courseHref('?levels=free')}>ធនធានឥតគិតថ្លៃ</a>
 				</div>
 				<div>
 					<h2>ស្វែងយល់</h2>
@@ -207,7 +206,20 @@
 	.footer-base { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1px solid #dfe7ee; color: #718198; font-size: .7rem; }
 	@keyframes spin { to { transform: rotate(360deg); } }
 	@media (max-width: 1050px) { .desktop-nav { gap: .8rem; } .desktop-nav a { font-size: .76rem; } }
-	@media (max-width: 900px) { .desktop-nav { display: none; } .mobile-toggle { display: inline-flex; } .header-actions { margin-left: auto; } .dashboard-link, .login-link { display: none; } .mobile-nav { display: grid; gap: .25rem; width: min(100% - 2.5rem, 74rem); margin: 0 auto; padding: .8rem 0 1.1rem; border-top: 1px solid #e3eaf0; } .mobile-nav a { padding: .78rem .15rem; color: #244d83; font-family: 'Noto Sans Khmer', 'Khmer OS', sans-serif; font-size: .95rem; font-weight: 750; text-decoration: none; } .mobile-nav .mobile-login { display: inline-flex; width: max-content; margin-top: .35rem; padding: .65rem .9rem; border-radius: .45rem; background: #104797; color: #fff; } .admin-link { display: inline-flex; align-items: center; gap: .4rem; } }
+	@media (max-width: 900px) {
+		.desktop-nav { display: none; }
+		.mobile-toggle { display: inline-flex; }
+		.header-actions { margin-left: auto; }
+		.dashboard-link, .login-link { display: none; }
+		.mobile-backdrop { position: fixed; display: block; inset: 0; z-index: 90; border: 0; background: rgba(7, 20, 43, .48); backdrop-filter: blur(3px); }
+		.mobile-nav { position: fixed; display: grid; z-index: 100; top: 0; bottom: 0; left: 0; width: min(82vw, 20rem); height: 100dvh; gap: .15rem; align-content: start; padding: 1rem; border-right: 1px solid #dbe6ef; background: #fff; box-shadow: 18px 0 50px rgba(7, 31, 72, .22); }
+		.mobile-nav-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .65rem; padding-bottom: .8rem; border-bottom: 1px solid #e5edf4; }
+		.mobile-close { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 1px solid #dbe4ed; border-radius: .5rem; background: #f7fafd; color: #123e7d; }
+		.mobile-nav a { display: flex; align-items: center; min-height: 3rem; padding: .65rem .75rem; border-radius: .55rem; color: #244d83; font-family: var(--font-khmer-text); font-size: .96rem; font-weight: 750; text-decoration: none; }
+		.mobile-nav a:hover { background: #edf4fb; }
+		.mobile-nav .mobile-login { display: inline-flex; width: 100%; justify-content: center; margin-top: .6rem; background: #104797; color: #fff; }
+		.admin-link { gap: .45rem; }
+	}
 	@media (max-width: 680px) { .header-inner, .footer-inner, .footer-base { width: min(100% - 1.5rem, 74rem); } .header-actions :global(button:not(.mobile-toggle)) { display: none; } .footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 2.5rem 0; } .footer-brand { grid-column: 1 / -1; } .footer-base { flex-direction: column; } }
 	@media (max-width: 390px) { .header-inner { gap: .65rem; min-height: 4rem; } .brand { font-size: 1.08rem; } .header-actions { gap: .1rem; } .header-actions :global(button:not(.mobile-toggle)), .header-actions :global(.language-switcher) { display: none; } .footer-inner { grid-template-columns: 1fr; gap: 1.4rem; } .footer-brand { grid-column: auto; } }
 	:global(.dark) .site-shell { background: #080b12; color: #f8fafc; }
