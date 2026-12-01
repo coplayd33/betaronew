@@ -174,7 +174,7 @@
 	.site-header { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, .96); border-bottom: 1px solid #e2eaf0; backdrop-filter: blur(14px); }
 	.header-inner, .footer-inner, .footer-base { width: min(100% - 2.5rem, 74rem); margin-inline: auto; }
 	.header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 4.25rem; gap: 1.5rem; }
-	.brand { display: inline-flex; flex: none; align-items: center; gap: .55rem; color: #103e81; font-family: 'Noto Sans Khmer', 'Khmer OS', sans-serif; font-size: 1.1rem; font-weight: 850; letter-spacing: -.02em; text-decoration: none; }
+	.brand { display: inline-flex; flex: none; align-items: center; gap: .55rem; color: #103e81; font-family: var(--font-khmer-display); font-size: 1.3rem; font-weight: 400; letter-spacing: .01em; line-height: 1.2; text-decoration: none; }
 	.brand-mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .6rem; background: #124997; color: #fff; }
 	.desktop-nav { display: flex; align-items: center; justify-content: center; gap: clamp(.85rem, 2vw, 1.65rem); margin-left: auto; }
 	.desktop-nav a { position: relative; padding: 1.5rem 0 1.32rem; color: #4a6384; font-family: 'Noto Sans Khmer', 'Khmer OS', sans-serif; font-size: .84rem; font-weight: 750; text-decoration: none; white-space: nowrap; }
@@ -191,7 +191,7 @@
 	.site-footer { border-top: 1px solid #d9e5ec; background: #f6f9fb; }
 	.footer-inner { display: grid; grid-template-columns: 1.7fr repeat(3, 1fr); gap: 2rem; padding: 3.5rem 0 2.7rem; }
 	.footer-brand p { max-width: 17rem; margin: .9rem 0 0; color: #60748e; font-family: 'Noto Sans Khmer', 'Khmer OS', sans-serif; font-size: .87rem; line-height: 1.7; }
-	.footer-inner h2 { margin: .2rem 0 .8rem; color: #173c70; font-family: 'Noto Sans Khmer', 'Khmer OS', sans-serif; font-size: .88rem; font-weight: 800; }
+	.footer-inner h2 { margin: .2rem 0 .8rem; color: #173c70; font-family: var(--font-khmer-display); font-size: 1.05rem; font-weight: 400; line-height: 1.3; }
 	.footer-inner > div:not(.footer-brand) { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
 	.footer-inner a { color: #62758d; font-family: 'Noto Sans Khmer', 'Khmer OS', sans-serif; font-size: .82rem; text-decoration: none; }
 	.footer-inner a:hover { color: #104797; text-decoration: underline; text-underline-offset: .2rem; }

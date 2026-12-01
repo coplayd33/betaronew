@@ -231,13 +231,13 @@
 	}
 	.eyebrow { color: #f8d887; }
 
-	h1, h2, h3, p { font-family: 'Noto Sans Khmer', 'Khmer OS', sans-serif; }
+	p { font-family: var(--font-khmer-text); }
+	h1, h2, h3 { font-family: var(--font-khmer-display); font-weight: 400; }
 	h1 {
 		margin: 0;
 		font-size: clamp(2.75rem, 6.2vw, 5.4rem);
-		font-weight: 800;
-		letter-spacing: -.055em;
-		line-height: 1.16;
+		letter-spacing: .01em;
+		line-height: 1.32;
 		text-wrap: balance;
 	}
 	h1 span { color: #f5c54f; }
@@ -289,7 +289,7 @@
 	.learning-paths { padding-block: 6.4rem 5.6rem; }
 	.section-heading { max-width: 41rem; }
 	.section-kicker { color: #c47a00; }
-	h2 { margin: 0; color: #102c56; font-size: clamp(2rem, 4vw, 3.25rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.2; }
+	h2 { margin: 0; color: #102c56; font-size: clamp(2rem, 4vw, 3.25rem); letter-spacing: .01em; line-height: 1.32; }
 	.section-heading > p:last-child, .culture-intro > p:not(.section-kicker) { margin: 1rem 0 0; color: #5c6e86; line-height: 1.85; }
 	.path-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2.3rem; }
 	.path-card { min-height: 13rem; display: flex; flex-direction: column; align-items: flex-start; gap: .65rem; padding: 1.5rem; border-radius: 1rem; color: #fff; text-decoration: none; transition: transform .22s ease, box-shadow .22s ease; }
@@ -314,7 +314,7 @@
 	.featured .culture-mark { background: #f5c54f; color: #123b75; }
 	.culture-card p { margin: 0 0 .15rem; font-size: .75rem; font-weight: 800; color: #6080a2; }
 	.featured p { color: #f5d276; }
-	.culture-card h3 { margin: 0; font-size: 1.16rem; font-weight: 800; }
+	.culture-card h3 { margin: 0; font-size: 1.28rem; line-height: 1.35; }
 	.culture-card span { display: block; margin-top: .22rem; font-size: .88rem; line-height: 1.55; color: #526c8c; }
 	.featured span { color: #dce9fb; }
 
