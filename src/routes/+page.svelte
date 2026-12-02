@@ -109,22 +109,28 @@
 	</div>
 	<div class="path-grid">
 		<a class="path-card navy" href={getPath('/courses?categories=វិទ្យាសាស្ត្រ')}>
-			<BookOpen size={27} aria-hidden="true" />
-			<span>វិទ្យាសាស្ត្រ</span>
-			<small>សាកល្បង សង្កេត និងស្វែងយល់</small>
-			<ArrowUpRight size={20} aria-hidden="true" />
+			<div class="path-icon"><BookOpen size={25} aria-hidden="true" /></div>
+			<div class="path-content">
+				<span>វិទ្យាសាស្ត្រ</span>
+				<small>សាកល្បង សង្កេត និងស្វែងយល់</small>
+			</div>
+			<ArrowUpRight class="path-arrow" size={20} aria-hidden="true" />
 		</a>
 		<a class="path-card gold" href={getPath('/courses?categories=ប្រវត្តិសាស្ត្រ')}>
-			<Landmark size={27} aria-hidden="true" />
-			<span>ប្រវត្តិសាស្ត្រ</span>
-			<small>ស្វែងយល់អំពីអតីតកាលរបស់យើង</small>
-			<ArrowUpRight size={20} aria-hidden="true" />
+			<div class="path-icon"><Landmark size={25} aria-hidden="true" /></div>
+			<div class="path-content">
+				<span>ប្រវត្តិសាស្ត្រ</span>
+				<small>ស្វែងយល់អំពីអតីតកាលរបស់យើង</small>
+			</div>
+			<ArrowUpRight class="path-arrow" size={20} aria-hidden="true" />
 		</a>
 		<a class="path-card cobalt" href={getPath('/courses?categories=វប្បធម៌ខ្មែរ')}>
-			<Landmark size={27} aria-hidden="true" />
-			<span>វប្បធម៌ខ្មែរ</span>
-			<small>សិល្បៈ ប្រពៃណី និងអត្តសញ្ញាណ</small>
-			<ArrowUpRight size={20} aria-hidden="true" />
+			<div class="path-icon"><Landmark size={25} aria-hidden="true" /></div>
+			<div class="path-content">
+				<span>វប្បធម៌ខ្មែរ</span>
+				<small>សិល្បៈ ប្រពៃណី និងអត្តសញ្ញាណ</small>
+			</div>
+			<ArrowUpRight class="path-arrow" size={20} aria-hidden="true" />
 		</a>
 	</div>
 </section>
@@ -160,7 +166,7 @@
 		<h2 id="about-title">កន្លែងដែលការរៀនមានអារម្មណ៍ថាជិតស្និទ្ធ</h2>
 	</div>
 	<p>
-		បេតារូនាំយកវគ្គសិក្សា ឧបករណ៍ និងសហគមន៍មកជាមួយគ្នា ដើម្បីឱ្យអ្នករៀនអាចរីកចម្រើនតាមល្បឿនរបស់ខ្លួន។
+		បេតារូនាំយកវគ្គសិក្សា ឧបករណ៍ និងសហគម៍មកជាមួយគ្នា ដើម្បីឱ្យអ្នករៀនអាចរីកចម្រើនតាមល្បឿនរបស់ខ្លួន។
 	</p>
 	<a href={getPath('/courses')} class="about-action">មើលវគ្គសិក្សាទាំងអស់ <ArrowRight size={18} aria-hidden="true" /></a>
 </section>
@@ -270,16 +276,17 @@
 	.section-kicker { color: #c47a00; }
 	h2 { margin: 0; color: #102c56; font-size: clamp(2rem, 4vw, 3.25rem); letter-spacing: .01em; line-height: 1.32; }
 	.section-heading > p:last-child, .culture-intro > p:not(.section-kicker) { margin: 1rem 0 0; color: #5c6e86; line-height: 1.85; }
-	.path-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2.3rem; }
-	.path-card { min-height: 13rem; display: flex; flex-direction: column; align-items: flex-start; gap: .65rem; padding: 1.5rem; border-radius: 1rem; color: #fff; text-decoration: none; transition: transform .22s ease, box-shadow .22s ease; }
-	.path-card:hover { transform: translateY(-5px); box-shadow: 0 16px 28px rgba(10, 39, 85, .16); }
-	.path-card span { margin-top: .35rem; font-size: 1.35rem; font-weight: 800; }
-	.path-card small { max-width: 13rem; line-height: 1.6; opacity: .88; }
-	.path-card :global(svg:last-child) { margin-top: auto; align-self: flex-end; }
-	.cobalt { background: #1058bc; }
-	.gold { background: #d88a09; }
-	.sky { background: #1477c9; }
-	.navy { background: #103e81; }
+	.path-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; margin-top: 2.3rem; }
+	.path-card { position: relative; min-height: 10.5rem; display: grid; grid-template-columns: 3.45rem minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 1.35rem 1.45rem; border: 1px solid rgba(255,255,255,.12); border-radius: 1.15rem; color: #fff; text-decoration: none; overflow: hidden; box-shadow: 0 12px 28px rgba(11, 52, 105, .12); transition: transform .22s ease, box-shadow .22s ease, filter .22s ease; }
+	.path-card::before { content: ''; position: absolute; width: 10rem; height: 10rem; right: -5rem; bottom: -6rem; border-radius: 50%; background: rgba(255,255,255,.08); }
+	.path-card:hover { transform: translateY(-6px); filter: saturate(1.06); box-shadow: 0 20px 36px rgba(11, 52, 105, .22); }
+	.path-icon { width: 3.45rem; height: 3.45rem; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+	.gold .path-icon { background: #ffc85a; color: #17375f; }
+	.path-content { display: grid; min-width: 0; gap: .35rem; }
+	.path-card span { margin: 0; font-size: 1.42rem; line-height: 1.25; font-weight: 800; }
+	.path-card small { max-width: 16rem; line-height: 1.55; font-size: .82rem; opacity: .9; }
+	.path-card :global(.path-arrow) { align-self: end; margin-bottom: .15rem; transition: transform .22s ease; }
+	.path-card:hover :global(.path-arrow) { transform: translate(3px, -3px); }
 
 	.culture-section { display: grid; grid-template-columns: .82fr 1.18fr; gap: clamp(2.5rem, 7vw, 6rem); padding-block: 5.5rem; border-top: 1px solid #dbe5ee; }
 	.culture-intro { align-self: center; }
@@ -308,6 +315,8 @@
 	@media (max-width: 860px) {
 		.home-hero { min-height: 39rem; background-position: 61% center; }
 		.hero-shell { padding-block: 4.5rem; }
+		.path-grid { grid-template-columns: 1fr; }
+		.path-card { min-height: 8.5rem; }
 		.culture-section { grid-template-columns: 1fr; }
 		.about-section { grid-template-columns: auto 1fr; }
 		.about-section > p { grid-column: 1 / -1; }
