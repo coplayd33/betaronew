@@ -53,6 +53,13 @@
 	const difficulties = ['Beginner', 'Intermediate', 'Advanced'] as const
 	const levels = ['free', 'premium'] as const
 	
+	// Demo courses for fallback
+	const demoCourses = [
+		{ id: 'demo-science', category: 'វិទ្យាសាស្ត្រ', title: 'មូលដ្ឋានវិទ្យាសាស្ត្រ', description: 'សិក្សាការសង្កេត និងការពិសោធន៍ជាមួយសំណួរចាប់អារម្មណ៍។', color: 'navy' },
+		{ id: 'demo-history', category: 'ប្រវត្តិសាស្ត្រ', title: 'ប្រវត្តិ និងអរិយធម៌', description: 'ស្វែងយល់ពីជីវិត និងរឿងរ៉ាវរបស់ប្រជាជនកម្ពុជា។', color: 'gold' },
+		{ id: 'demo-culture', category: 'វប្បធម៌ខ្មែរ', title: 'វប្បធម៌ និងសិល្បៈខ្មែរ', description: 'ស្វែងយល់ប្រពៃណី សិល្បៈ និងអត្តសញ្ញាណខ្មែរ។', color: 'cobalt' }
+	]
+
 	// Derived filter counts and labels  
 	const _activeFilterCount = $derived(() => {
 		return selectedCategories.length + selectedDifficulties.length + selectedLevels.length
@@ -420,6 +427,11 @@
 		const img = event.target as HTMLImageElement
 		img.style.display = 'none'
 	}
+	
+	const visibleDemoCourses = $derived(() => {
+		if (selectedCategories.length === 0) return demoCourses
+		return demoCourses.filter((course) => selectedCategories.includes(course.category))
+	})
 </script>
 
 <svelte:head>
@@ -773,18 +785,20 @@
 			</section>
 		{:else}
 			<!-- No Results -->
-			<section class="text-center py-12" aria-label="No courses found">
-				<div class="max-w-md mx-auto">
-					<div class="mb-4">
-						<Search class="h-16 w-16 text-muted-foreground mx-auto" aria-hidden="true" />
-					</div>
-					<h2 class="text-lg font-semibold text-foreground mb-2">{m.courses_results_noResults()}</h2>
-					<p class="text-muted-foreground mb-4">
-						{m.courses_results_noResultsDesc()}
-					</p>
-					<Button variant="outline" onclick={clearFilters} class="interactive rounded-lg">
-						{m.courses_filter_clearAll()}
-					</Button>
+			<section class="demo-results" aria-label="Course previews">
+				<div class="demo-heading">
+					<p>មាតិកាឧទាហរណ៍</p>
+					<h2>វគ្គសិក្សា</h2>
+				</div>
+				<div class="demo-grid">
+					{#each visibleDemoCourses() as course}
+						<article class="demo-card {course.color}">
+							<div class="demo-category">{course.category}</div>
+							<h3>{course.title}</h3>
+							<p>{course.description}</p>
+							<Button variant="outline" onclick={clearFilters} class="demo-action">មើលវគ្គទាំងអស់</Button>
+						</article>
+					{/each}
 				</div>
 			</section>
 		{/if}
@@ -833,6 +847,21 @@
 		min-height: 2.7em; 
 	}
 
+	.demo-results { margin-top: 1rem; }
+	.demo-heading { margin-bottom: 1.2rem; }
+	.demo-heading p { margin: 0 0 .25rem; color: #b77900; font-weight: 800; }
+	.demo-heading h2 { margin: 0; font-family: var(--font-khmer-display); font-weight: 400; }
+	.demo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+	.demo-card { min-height: 16rem; display: grid; align-content: end; gap: .7rem; padding: 1.35rem; border-radius: 1rem; color: #fff; box-shadow: 0 14px 32px rgba(15, 65, 122, .16); }
+	.demo-card.navy { background: linear-gradient(135deg, #103e81, #1c65b9); }
+	.demo-card.gold { background: linear-gradient(135deg, #bd7900, #dfa72d); }
+	.demo-card.cobalt { background: linear-gradient(135deg, #0d4a9f, #1673cf); }
+	.demo-category { width: fit-content; padding: .32rem .68rem; border-radius: 999px; background: rgba(255,255,255,.16); font-size: .72rem; font-weight: 800; }
+	.demo-card h3 { margin: 0; font-family: var(--font-khmer-display); font-size: 1.4rem; font-weight: 400; }
+	.demo-card p { margin: 0; min-height: 2.8em; line-height: 1.55; opacity: .92; }
+	.demo-action { justify-self: start; border-color: rgba(255,255,255,.55); color: #fff; background: rgba(255,255,255,.08); }
+	@media (max-width: 860px) { .demo-grid { grid-template-columns: 1fr; } .demo-card { min-height: 13rem; } }
+	
 	@media (max-width: 640px) {
 		.course-media { 
 			min-height: 12.5rem; 
