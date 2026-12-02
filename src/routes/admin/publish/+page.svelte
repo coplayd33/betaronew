@@ -27,17 +27,20 @@
     error = ''
     message = ''
     saving = true
+    const timeout = new Promise<never>((_, reject) => {
+      setTimeout(() => reject(new Error('ការរក្សាទុកអស់ពេលសាកល្បង។ សូមពិនិត្យ Storage/Internet រួចសាកម្តងទៀត។')), 45000)
+    })
     try {
       if (mode === 'app') {
         if (!app.name.trim() || !app.downloadUrl.trim()) throw new Error('សូមបញ្ចូលឈ្មោះ App និងតំណភ្ជាប់ Download។')
-        const id = await saveApp({ ...app, name: app.name.trim(), summary: app.summary.trim(), description: app.description.trim() })
+        const id = await Promise.race([saveApp({ ...app, name: app.name.trim(), summary: app.summary.trim(), description: app.description.trim() }), timeout])
         message = 'បានរក្សាទុក App រួចរាល់។'
         app = { name: '', summary: '', description: '', coverImage: '', logoImage: '', downloadUrl: '', version: '', isPublished: true }
         void goto(`/apps/${id}`)
       } else {
         if (!post.title.trim() || !post.description.trim()) throw new Error('សូមបញ្ចូលចំណងជើង និងអត្ថបទ។')
         const images = post.imagesText.split('\n').map((value) => value.trim()).filter(Boolean)
-        const id = await savePost({ type: mode, title: post.title.trim(), description: post.description.trim(), images, titleColor: post.titleColor, titleFont: post.titleFont, isPublished: post.isPublished })
+        const id = await Promise.race([savePost({ type: mode, title: post.title.trim(), description: post.description.trim(), images, titleColor: post.titleColor, titleFont: post.titleFont, isPublished: post.isPublished }), timeout])
         message = 'បានបោះពុម្ពផ្សាយអត្ថបទរួចរាល់។'
         post = { title: '', description: '', imagesText: '', titleColor: '#103e81', titleFont: 'Koulen', isPublished: true }
         void goto(`/posts/${id}`)
@@ -66,7 +69,10 @@
       error = ''
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-')
       const storageRef = ref(storage, `${folder}/${Date.now()}-${safeName}`)
-      await uploadBytes(storageRef, file, { contentType: file.type || 'application/octet-stream' })
+      await Promise.race([
+        uploadBytes(storageRef, file, { contentType: file.type || 'application/octet-stream' }),
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('ការអាប់ឡូតអស់ពេល។ សូមពិនិត្យ Storage និងទំហំរូបភាព។')), 90000))
+      ])
       assign(await getDownloadURL(storageRef))
     } catch (cause) {
       error = cause instanceof Error ? cause.message : 'មិនអាចអាប់ឡូតឯកសារបានទេ។'
@@ -99,7 +105,10 @@
       try {
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-')
         const storageRef = ref(storage, `posts/${Date.now()}-${safeName}`)
-        await uploadBytes(storageRef, file, { contentType: file.type || 'application/octet-stream' })
+        await Promise.race([
+          uploadBytes(storageRef, file, { contentType: file.type || 'application/octet-stream' }),
+          new Promise<never>((_, reject) => setTimeout(() => reject(new Error('ការអាប់ឡូតរូបភាពអស់ពេល។')), 90000))
+        ])
         const url = await getDownloadURL(storageRef)
         post.imagesText = post.imagesText ? `${post.imagesText}\n${url}` : url
       } catch (cause) {

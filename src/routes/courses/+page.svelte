@@ -48,7 +48,7 @@
 	let isManualFilterChange = false
 	
 	// Filter options (excluding 'all' since we'll use checkboxes)
-	const categories = ['វិទ្យាសាស្ត្រ', 'ប្រវត្តិសាស្ត្រ', 'វប្បធម៌ខ្មែរ']
+	const categories = ['គណិតវិទ្យា', 'ភាសាខ្មែរ', 'ភាសាអង់គ្លេស', 'វិទ្យាសាស្ត្រ', 'ប្រវត្តិសាស្ត្រ', 'វប្បធម៌ខ្មែរ']
 	
 	const difficulties = ['Beginner', 'Intermediate', 'Advanced'] as const
 	const levels = ['free', 'premium'] as const
@@ -654,24 +654,7 @@
 	<main id="main-content">
 		<!-- Course Grid -->
 		{#if loading}
-			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" aria-label="Loading course cards">
-				{#each Array(6) as _, index (index)}
-					<div class="animate-pulse" aria-hidden="true">
-						<Card class="h-full card rounded-xl">
-							<CardHeader class="p-0">
-								<div class="aspect-video bg-muted rounded-t-xl"></div>
-							</CardHeader>
-							<CardContent class="pt-4">
-								<div class="space-y-2">
-									<div class="h-4 bg-muted rounded w-3/4"></div>
-									<div class="h-3 bg-muted rounded w-1/2"></div>
-									<div class="h-3 bg-muted rounded w-2/3"></div>
-								</div>
-							</CardContent>
-						</Card>
-					</div>
-				{/each}
-			</div>
+			<p class="py-8 text-center text-muted-foreground" aria-label="Loading course cards">កំពុងទាញយកវគ្គសិក្សា...</p>
 		{:else if enhancedCourses().length > 0}
 			<section aria-label="Course results">
 				<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -772,44 +755,7 @@
 				{/if}
 			</section>
 		{:else}
-			<!-- No Results -->
-			<section class="text-center py-12" aria-label="No courses found">
-				<div class="mx-auto max-w-md">
-					<h2 class="mb-2 text-lg font-semibold text-foreground">មិនមានវគ្គសិក្សាទេ</h2>
-					<p class="mb-4 text-muted-foreground">ប្រភេទសិក្សានេះមិនទាន់មានមាតិកា។</p>
-					<Button variant="outline" onclick={clearFilters} class="rounded-lg">សម្អាតតម្រង់</Button>
-				</div>
-			</section>
+			<p class="py-10 text-center text-muted-foreground" aria-label="No courses found">មិនមានវគ្គសិក្សាក្នុងប្រភេទនេះទេ។</p>
 		{/if}
 	</main>
 </div>
-
-<style>
-	.line-clamp-2 {
-		display: -webkit-box;
-		line-clamp: 2;
-		-webkit-line-clamp: 2;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
-	}
-	
-	.animate-pulse {
-		animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-	}
-	
-	@keyframes pulse {
-		0%, 100% {
-			opacity: 1;
-		}
-		50% {
-			opacity: .5;
-		}
-	}
-
-	@media (max-width: 640px) {
-		.course-media { min-height: 12.5rem; }
-		.course-media-fallback { padding: 1rem; }
-		.course-media-fallback strong { max-width: 92%; font-size: 1.18rem; }
-		:global(.course-card-content) { padding-inline: 1rem; }
-	}
-</style>
