@@ -7,7 +7,7 @@
 	import { goto } from '$app/navigation'
 	import { navigate } from '$lib/utils/navigation'
 	import { browser } from '$app/environment'
-	import { Search, Users, Clock, Star } from 'lucide-svelte'
+	import { Search, Users, Clock, Star, BookOpen, Landmark, Sprout, ArrowUpRight } from 'lucide-svelte'
 	import * as m from '$lib/paraglide/messages'
 	
 	import { Button, Input, Card, CardContent, CardFooter, CardHeader } from '$lib/components/ui'
@@ -793,10 +793,21 @@
 				<div class="demo-grid">
 					{#each visibleDemoCourses() as course}
 						<article class="demo-card {course.color}">
-							<div class="demo-category">{course.category}</div>
-							<h3>{course.title}</h3>
-							<p>{course.description}</p>
-							<Button variant="outline" onclick={clearFilters} class="demo-action">មើលវគ្គទាំងអស់</Button>
+							<div class="demo-icon" aria-hidden="true">
+								{#if course.category === 'វិទ្យាសាស្ត្រ'}
+									<Sprout size={26} />
+								{:else if course.category === 'ប្រវត្តិសាស្ត្រ'}
+									<Landmark size={26} />
+								{:else}
+									<BookOpen size={26} />
+								{/if}
+							</div>
+							<div class="demo-content">
+								<div class="demo-category">{course.category}</div>
+								<h3>{course.title}</h3>
+								<p>{course.description}</p>
+							</div>
+							<ArrowUpRight class="demo-arrow" size={22} aria-hidden="true" />
 						</article>
 					{/each}
 				</div>
@@ -847,34 +858,22 @@
 		min-height: 2.7em; 
 	}
 
-	.demo-results { margin-top: 1rem; }
-	.demo-heading { margin-bottom: 1.2rem; }
+	.demo-results { margin-top: 1.5rem; }
+	.demo-heading { margin-bottom: 1.25rem; }
 	.demo-heading p { margin: 0 0 .25rem; color: #b77900; font-weight: 800; }
-	.demo-heading h2 { margin: 0; font-family: var(--font-khmer-display); font-weight: 400; }
+	.demo-heading h2 { margin: 0; color: #17375f; font-family: var(--font-khmer-display); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 400; }
 	.demo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-	.demo-card { min-height: 16rem; display: grid; align-content: end; gap: .7rem; padding: 1.35rem; border-radius: 1rem; color: #fff; box-shadow: 0 14px 32px rgba(15, 65, 122, .16); }
+	.demo-card { position: relative; min-height: 10.5rem; display: grid; grid-template-columns: 3.45rem minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 1.35rem 1.45rem; border: 1px solid rgba(255,255,255,.12); border-radius: 1.15rem; color: #fff; overflow: hidden; box-shadow: 0 12px 28px rgba(11, 52, 105, .12); }
 	.demo-card.navy { background: linear-gradient(135deg, #103e81, #1c65b9); }
 	.demo-card.gold { background: linear-gradient(135deg, #bd7900, #dfa72d); }
 	.demo-card.cobalt { background: linear-gradient(135deg, #0d4a9f, #1673cf); }
-	.demo-category { width: fit-content; padding: .32rem .68rem; border-radius: 999px; background: rgba(255,255,255,.16); font-size: .72rem; font-weight: 800; }
-	.demo-card h3 { margin: 0; font-family: var(--font-khmer-display); font-size: 1.4rem; font-weight: 400; }
-	.demo-card p { margin: 0; min-height: 2.8em; line-height: 1.55; opacity: .92; }
-	.demo-action { justify-self: start; border-color: rgba(255,255,255,.55); color: #fff; background: rgba(255,255,255,.08); }
-	@media (max-width: 860px) { .demo-grid { grid-template-columns: 1fr; } .demo-card { min-height: 13rem; } }
-	
-	@media (max-width: 640px) {
-		.course-media { 
-			min-height: 12.5rem; 
-		}
-		.course-media-fallback { 
-			padding: 1rem; 
-		}
-		.course-media-fallback strong { 
-			max-width: 92%; 
-			font-size: 1.18rem; 
-		}
-		.course-card-content { 
-			padding-inline: 1rem; 
-		}
-	}
+	.demo-icon { width: 3.45rem; height: 3.45rem; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+	.gold .demo-icon { background: #ffc85a; color: #17375f; }
+	.demo-content { display: grid; gap: .35rem; min-width: 0; }
+	.demo-category { width: fit-content; padding: .28rem .55rem; border-radius: 999px; background: rgba(255,255,255,.16); font-size: .72rem; font-weight: 800; }
+	.demo-card h3 { margin: 0; font-family: var(--font-khmer-display); font-size: 1.35rem; line-height: 1.25; font-weight: 400; }
+	.demo-card p { margin: 0; max-width: 16rem; min-height: 2.8em; line-height: 1.55; font-size: .82rem; opacity: .92; }
+	.demo-arrow { align-self: end; margin-bottom: .15rem; }
+	@media (max-width: 860px) { .demo-grid { grid-template-columns: 1fr; } .demo-card { min-height: 8.5rem; } }
+	@media (max-width: 640px) { .demo-card { grid-template-columns: 3.1rem minmax(0, 1fr) auto; padding: 1.1rem; } .demo-icon { width: 3.1rem; height: 3.1rem; } .demo-card h3 { font-size: 1.18rem; } }
 </style>
