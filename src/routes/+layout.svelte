@@ -43,7 +43,11 @@
 		siteBrand = getSiteBrand()
 		void getSiteBrandFromFirestore().then((brand) => { if (brand) siteBrand = brand }).catch(() => {})
 		window.addEventListener('storage', refreshBrand)
-		return () => window.removeEventListener('storage', refreshBrand)
+		window.addEventListener('betaronew-site-brand-updated', refreshBrand)
+		return () => {
+			window.removeEventListener('storage', refreshBrand)
+			window.removeEventListener('betaronew-site-brand-updated', refreshBrand)
+		}
 	})
 
 	function refreshBrand() {

@@ -625,18 +625,7 @@
 	</section>
 
 	<!-- Results Count -->
-	<div class="mb-6" aria-live="polite">
-		<p class="text-muted-foreground font-medium">
-			{#if loading}
-				Loading courses...
-			{:else}
-				Showing {courses.length} {courses.length === 1 ? 'course' : 'courses'}
-				{#if totalCourses > courses.length}
-					of {totalCourses} total
-				{/if}
-			{/if}
-		</p>
-	</div>
+	<div class="mb-2" aria-live="polite"></div>
 
 	<!-- Error Message -->
 	{#if error}
@@ -655,7 +644,7 @@
 	<main id="main-content">
 		<!-- Course Grid -->
 		{#if loading}
-			<p class="py-8 text-center text-muted-foreground" aria-label="Loading course cards">កំពុងទាញយកវគ្គសិក្សា...</p>
+			<div class="min-h-[1px]" aria-label="Loading course cards"></div>
 		{:else if enhancedCourses().length > 0}
 			<section aria-label="Course results">
 				<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -756,7 +745,7 @@
 				{/if}
 			</section>
 		{:else}
-			<p class="py-10 text-center text-muted-foreground" aria-label="No courses found">មិនមានវគ្គសិក្សាក្នុងប្រភេទនេះទេ។</p>
+			<div class="h-2"></div>
 		{/if}
 	</main>
 </div>

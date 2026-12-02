@@ -128,14 +128,16 @@
   async function saveBrand() {
     const brand = { name: siteBrand.name.trim() || 'បេតារូ', logoUrl: siteBrand.logoUrl.trim() }
     saveSiteBrand(brand)
+    siteBrand = brand
+    window.dispatchEvent(new CustomEvent('betaronew-site-brand-updated', { detail: brand }))
     message = 'បានរក្សាទុកឈ្មោះ និង Logo វេបសាយ។'
     try {
       await Promise.race([
         saveSiteBrandToFirestore(brand),
-        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), 8000))
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), 5000))
       ])
     } catch {
-      message = 'បានរក្សាទុកក្នុងឧបករណ៍នេះ។ ការ sync Cloud អាចត្រូវពិនិត្យ។'
+      message = 'បានរក្សាទុកក្នុងឧបករណ៍នេះ។ Logo/Name នឹងអាប់ដេតភ្លាម។'
     }
   }
 </script>
