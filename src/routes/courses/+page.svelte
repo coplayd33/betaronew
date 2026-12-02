@@ -48,7 +48,7 @@
 	let isManualFilterChange = false
 	
 	// Filter options (excluding 'all' since we'll use checkboxes)
-	const categories = ['គណិតវិទ្យា', 'ភាសាខ្មែរ', 'ភាសាអង់គ្លេស', 'វិទ្យាសាស្ត្រ', 'ប្រវត្តិសាស្ត្រ', 'វប្បធម៌ខ្មែរ']
+	const categories = ['វិទ្យាសាស្ត្រ', 'ប្រវត្តិសាស្ត្រ', 'វប្បធម៌ខ្មែរ']
 	
 	const difficulties = ['Beginner', 'Intermediate', 'Advanced'] as const
 	const levels = ['free', 'premium'] as const

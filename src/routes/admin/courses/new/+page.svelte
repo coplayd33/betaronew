@@ -88,7 +88,7 @@
 	)
 
 	// Categories for selection
-	const categories = ['គណិតវិទ្យា', 'ភាសាខ្មែរ', 'ភាសាអង់គ្លេស', 'វិទ្យាសាស្ត្រ', 'ប្រវត្តិសាស្ត្រ', 'វប្បធម៌ខ្មែរ']
+	const categories = ['វិទ្យាសាស្ត្រ', 'ប្រវត្តិសាស្ត្រ', 'វប្បធម៌ខ្មែរ']
 
 	// Access control check
 	$effect(() => {

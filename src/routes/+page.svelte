@@ -7,11 +7,8 @@
 	let selectedCategory = $state('')
 
 	const categories = [
-		{ label: 'គណិតវិទ្យា', value: 'គណិតវិទ្យា' },
-		{ label: 'ភាសាខ្មែរ', value: 'ភាសាខ្មែរ' },
-		{ label: 'ភាសាអង់គ្លេស', value: 'ភាសាអង់គ្លេស' },
-		{ label: 'វិទ្យាសាស្ត្រ', value: 'វិទ្យាសាស្ត្រ' },
 		{ label: 'ប្រវត្តិសាស្ត្រ', value: 'ប្រវត្តិសាស្ត្រ' },
+		{ label: 'វិទ្យាសាស្ត្រ', value: 'វិទ្យាសាស្ត្រ' },
 		{ label: 'វប្បធម៌ខ្មែរ', value: 'វប្បធម៌ខ្មែរ' }
 	]
 
@@ -111,24 +108,6 @@
 		<p>ជ្រើសរើសប្រធានបទដែលអ្នកចង់ស្វែងយល់ ហើយបន្តទៅកាន់វគ្គសិក្សាដែលសមស្រប។</p>
 	</div>
 	<div class="path-grid">
-		<a class="path-card cobalt" href={getPath('/courses?categories=គណិតវិទ្យា')}>
-			<BookOpen size={27} aria-hidden="true" />
-			<span>គណិតវិទ្យា</span>
-			<small>គិត វិភាគ និងដោះស្រាយបញ្ហា</small>
-			<ArrowUpRight size={20} aria-hidden="true" />
-		</a>
-		<a class="path-card gold" href={getPath('/courses?categories=ភាសាខ្មែរ')}>
-			<Users size={27} aria-hidden="true" />
-			<span>ភាសាខ្មែរ</span>
-			<small>អាន សរសេរ និងស្រឡាញ់ភាសាជាតិ</small>
-			<ArrowUpRight size={20} aria-hidden="true" />
-		</a>
-		<a class="path-card sky" href={getPath('/courses?categories=ភាសាអង់គ្លេស')}>
-			<Sprout size={27} aria-hidden="true" />
-			<span>ភាសាអង់គ្លេស</span>
-			<small>ទំនាក់ទំនងជាមួយពិភពលោក</small>
-			<ArrowUpRight size={20} aria-hidden="true" />
-		</a>
 		<a class="path-card navy" href={getPath('/courses?categories=វិទ្យាសាស្ត្រ')}>
 			<BookOpen size={27} aria-hidden="true" />
 			<span>វិទ្យាសាស្ត្រ</span>
