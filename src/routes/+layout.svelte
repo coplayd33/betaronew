@@ -15,7 +15,7 @@
 	import { VERSION, formatBuildId, ENVIRONMENT } from '$lib/version'
 	import * as m from '$lib/paraglide/messages'
 	import { setLocale, getLocale } from '$lib/paraglide/runtime'
-	import { getSiteBrand } from '$lib/site-brand'
+	import { getSiteBrand, getSiteBrandFromFirestore } from '$lib/site-brand'
 
 	const { children } = $props()
 	let mobileMenuOpen = $state(false)
@@ -41,6 +41,7 @@
 	onMount(() => {
 		initTheme()
 		siteBrand = getSiteBrand()
+		void getSiteBrandFromFirestore().then((brand) => { if (brand) siteBrand = brand }).catch(() => {})
 		window.addEventListener('storage', refreshBrand)
 		return () => window.removeEventListener('storage', refreshBrand)
 	})

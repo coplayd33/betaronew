@@ -5,7 +5,7 @@
   import { saveApp, savePost, type PublishedPost } from '$lib/services/published-content'
   import { storage } from '$lib/firebase'
   import { getDownloadURL, ref, uploadBytes } from 'firebase/storage'
-  import { getSiteBrand, saveSiteBrand, type SiteBrand } from '$lib/site-brand'
+  import { getSiteBrand, saveSiteBrand, saveSiteBrandToFirestore, getSiteBrandFromFirestore, type SiteBrand } from '$lib/site-brand'
 
   type Mode = 'app' | PublishedPost['type']
   let mode = $state<Mode>('app')
@@ -30,7 +30,7 @@
     message = ''
     saving = true
     const timeout = new Promise<never>((_, reject) => {
-      setTimeout(() => reject(new Error('ការរក្សាទុកអស់ពេលសាកល្បង។ សូមពិនិត្យ Storage/Internet រួចសាកម្តងទៀត។')), 45000)
+      setTimeout(() => reject(new Error('ការរក្សាទុកអស់ពេលសាកល្បង។ សូមពិនិត្យការតភ្ជាប់ Internet និងព្យាយាមម្ដងទៀត។')), 20000)
     })
     try {
       if (mode === 'app') {
@@ -125,9 +125,18 @@
     await uploadFile(event, 'apps', (url) => siteBrand.logoUrl = url)
   }
 
-  function saveBrand() {
-    saveSiteBrand({ name: siteBrand.name.trim() || 'បេតារូ', logoUrl: siteBrand.logoUrl.trim() })
+  async function saveBrand() {
+    const brand = { name: siteBrand.name.trim() || 'បេតារូ', logoUrl: siteBrand.logoUrl.trim() }
+    saveSiteBrand(brand)
     message = 'បានរក្សាទុកឈ្មោះ និង Logo វេបសាយ។'
+    try {
+      await Promise.race([
+        saveSiteBrandToFirestore(brand),
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), 8000))
+      ])
+    } catch {
+      message = 'បានរក្សាទុកក្នុងឧបករណ៍នេះ។ ការ sync Cloud អាចត្រូវពិនិត្យ។'
+    }
   }
 </script>
 
