@@ -296,6 +296,48 @@
 			input.value = ''
 		}
 	}
+
+	async function uploadLessonPdf(event: Event) {
+		const input = event.currentTarget as HTMLInputElement
+		const file = input.files?.[0]
+		if (!file) return
+		if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+			error = 'សូមជ្រើសរើសឯកសារ PDF ប៉ុណ្ណោះ'
+			input.value = ''
+			return
+		}
+		if (file.size > 20 * 1024 * 1024) {
+			error = 'ឯកសារ PDF ត្រូវតែតូចជាង 20 MB'
+			input.value = ''
+			return
+		}
+		try {
+			error = null
+			const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-')
+			const storageRef = ref(storage, `course-resources/${courseId}/lesson-${Date.now()}-${safeName}`)
+			await uploadBytes(storageRef, file, { contentType: 'application/pdf' })
+			const url = await getDownloadURL(storageRef)
+			const existingPdf = form.attachments.find((attachment) => attachment.type === 'pdf')
+			if (existingPdf) {
+				existingPdf.name = file.name
+				existingPdf.url = url
+				existingPdf.size = file.size
+				existingPdf.uploadedAt = new Date().toISOString()
+			} else {
+				form.attachments = [...form.attachments, {
+					id: '', lessonId: lessonId === 'new' ? '' : lessonId,
+					name: file.name,
+					url,
+					type: 'pdf', size: file.size,
+					uploadedAt: new Date().toISOString()
+				}]
+			}
+		} catch (uploadError) {
+			error = uploadError instanceof Error ? uploadError.message : 'មិនអាចអាប់ឡូត PDF បានទេ'
+		} finally {
+			input.value = ''
+		}
+	}
 </script>
 
 <svelte:head>
@@ -484,6 +526,21 @@
 								</div>
 								<p class="text-xs text-muted-foreground mt-1">Students must complete this to progress</p>
 							</div>
+						</CardContent>
+					</Card>
+
+					<!-- Lesson PDF document -->
+					<Card class="shadow-sm">
+						<CardHeader>
+							<CardTitle>ឯកសារមេរៀន (PDF)</CardTitle>
+						</CardHeader>
+						<CardContent class="space-y-3">
+							<Label for="lesson-pdf-upload" class="mb-2">ជ្រើសរើសឯកសារ PDF</Label>
+							<Input id="lesson-pdf-upload" type="file" accept="application/pdf,.pdf" onchange={uploadLessonPdf} />
+							<p class="text-xs text-muted-foreground">ឯកសារ PDF នឹងបង្ហាញជាសៀវភៅសម្រាប់អ្នកសិក្សាភ្លាមៗ។</p>
+							{#if form.attachments.find((attachment) => attachment.type === 'pdf')}
+								<p class="rounded-lg border border-secondary-200 bg-secondary-50 p-3 text-sm">បានជ្រើសរើស PDF រួចរាល់។</p>
+							{/if}
 						</CardContent>
 					</Card>
 

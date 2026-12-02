@@ -1202,6 +1202,15 @@
 											</div>
 										</section>
 									{/if}
+									{#if currentLesson.attachments?.some((attachment) => attachment.type === 'pdf')}
+										<section class="mt-8 rounded-xl border border-border p-4">
+											<h2 class="mb-3 text-lg font-semibold">សៀវភៅមេរៀន (PDF)</h2>
+											{#each currentLesson.attachments.filter((attachment) => attachment.type === 'pdf') as attachment}
+												<iframe src={`${attachment.url}#toolbar=1&navpanes=1&view=FitH`} title={attachment.name} class="h-[70vh] w-full rounded-lg border border-border"></iframe>
+												<a href={attachment.url} target="_blank" rel="noreferrer" class="mt-3 inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">ទាញយក PDF</a>
+											{/each}
+										</section>
+									{/if}
 								{/if}
 							</CardContent>
 						</Card>
