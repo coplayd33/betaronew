@@ -324,6 +324,14 @@
 	}
 
 	@media (max-width: 640px) {
+		.hero-shell {
+			background: linear-gradient(180deg, rgba(7,30,76,.08), rgba(7,30,76,.72));
+		}
+		.home-hero {
+			min-height: 34rem;
+			background-position: 58% center;
+			background-size: cover;
+		}
 		.hero-shell, .learning-paths, .culture-section, .about-section { width: min(100% - 1.5rem, 74rem); }
 		.home-hero { min-height: 41rem; background-position: 67% center; }
 		.hero-shell { padding-block: 3.7rem; }

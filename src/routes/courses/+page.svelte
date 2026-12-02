@@ -418,8 +418,7 @@
 	// Handle image loading errors
 	function handleImageError(event: Event) {
 		const img = event.target as HTMLImageElement
-		// Use a placeholder service or create a simple SVG data URL
-		img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIyNSIgdmlld0JveD0iMCAwIDQwMCAyMjUiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMjI1IiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik0xNzUgMTAwSDE4NVYxMTBIMTc1VjEwMFoiIGZpbGw9IiM5Q0EzQUYiLz4KPHA+PGVsbGlwc2UgY3g9IjIwMCIgY3k9IjExMiIgcng9IjUwIiByeT0iMjUiIGZpbGw9IiNEMUQ1REIiLz4KPHA+PHRleHQgeD0iMjAwIiB5PSIxNDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0cHgiIGZpbGw9IiM2QjcyODAiPkNvdXJzZSBJbWFnZTwvdGV4dD4KPC9zdmc+'
+		img.style.display = 'none'
 	}
 </script>
 
@@ -683,20 +682,24 @@
 								class="text-left focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-xl w-full h-full interactive"
 								aria-label="View details for {course.title}"
 							>
-								<Card class="h-full card-hover rounded-xl shadow-sm">
+								<Card class="h-full course-card card-hover rounded-xl shadow-sm">
 									<CardHeader class="p-0">
-										<div class="aspect-video overflow-hidden rounded-t-xl">
-											<img 
-												src={course.thumbnail} 
-												alt=""
-												class="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+										<div class="course-media overflow-hidden rounded-t-xl">
+											<div class="course-media-fallback" aria-hidden="true">
+												<span>{course.category}</span>
+												<strong>{course.title}</strong>
+											</div>
+											<img
+												src={course.thumbnail || course.coverImage}
+												alt={course.title}
+												class="course-cover w-full h-full object-cover transition-transform duration-300"
 												loading="lazy"
 												onerror={handleImageError}
 											/>
 										</div>
 									</CardHeader>
 									
-									<CardContent class="pt-4">
+									<CardContent class="course-card-content">
 										<!-- Category and Difficulty Badges -->
 										<div class="flex items-center gap-2 mb-2 flex-wrap" role="group" aria-label="Course tags">
 											<span class="px-2 py-1 bg-primary/10 text-primary text-xs font-medium rounded-lg">
@@ -807,6 +810,42 @@
 		}
 		50% {
 			opacity: .5;
+		}
+	}
+	
+	:global(.course-card) { 
+		overflow: hidden; 
+		border: 1px solid #dce6ef; 
+		border-radius: 1rem; 
+		background: #fff; 
+		box-shadow: 0 12px 30px rgba(22, 74, 126, .08); 
+	}
+	
+	:global(.course-card:hover) :global(.course-cover) { 
+		transform: scale(1.045); 
+	}
+	
+	:global(.course-card-content) { 
+		padding: 1.1rem 1.15rem .55rem; 
+	}
+	
+	:global(.course-card) :global(.line-clamp-2) { 
+		min-height: 2.7em; 
+	}
+
+	@media (max-width: 640px) {
+		.course-media { 
+			min-height: 12.5rem; 
+		}
+		.course-media-fallback { 
+			padding: 1rem; 
+		}
+		.course-media-fallback strong { 
+			max-width: 92%; 
+			font-size: 1.18rem; 
+		}
+		.course-card-content { 
+			padding-inline: 1rem; 
 		}
 	}
 </style>
