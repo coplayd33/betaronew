@@ -15,10 +15,12 @@
 	import { VERSION, formatBuildId, ENVIRONMENT } from '$lib/version'
 	import * as m from '$lib/paraglide/messages'
 	import { setLocale, getLocale } from '$lib/paraglide/runtime'
+	import { getSiteBrand } from '$lib/site-brand'
 
 	const { children } = $props()
 	let mobileMenuOpen = $state(false)
 	const homePath = getPath('/')
+	let siteBrand = $state(getSiteBrand())
 
 	const isLessonPage = $derived(
 		(page.url.pathname.includes('/courses/') && page.url.pathname.includes('/learn/')) ||
@@ -38,7 +40,14 @@
 
 	onMount(() => {
 		initTheme()
+		siteBrand = getSiteBrand()
+		window.addEventListener('storage', refreshBrand)
+		return () => window.removeEventListener('storage', refreshBrand)
 	})
+
+	function refreshBrand() {
+		siteBrand = getSiteBrand()
+	}
 
 	function homeAnchor(anchor: string) {
 		return `${homePath}${anchor}`
@@ -63,8 +72,8 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<title>បេតារូ | វេទិកាសិក្សា</title>
-	<meta name="description" content="បេតារូ - វេទិកាសិក្សាសម្រាប់សហគមន៍កម្ពុជា" />
+	<title>{siteBrand.name} | វេទិកាសិក្សា</title>
+	<meta name="description" content={`${siteBrand.name} - វេទិកាសិក្សាសម្រាប់សហគមន៍កម្ពុជា`} />
 </svelte:head>
 
 <ModeWatcher />
@@ -72,9 +81,9 @@
 <div class="site-shell">
 	<header class="site-header">
 		<div class="header-inner">
-			<a href={homePath} class="brand" aria-label="បេតារូ - ទំព័រដើម">
-				<span class="brand-mark"><BookOpen size={20} strokeWidth={2.4} aria-hidden="true" /></span>
-				<span>បេតារូ</span>
+			<a href={homePath} class="brand" aria-label={`${siteBrand.name} - ទំព័រដើម`}>
+				{#if siteBrand.logoUrl}<img class="brand-logo" src={siteBrand.logoUrl} alt="" />{:else}<span class="brand-mark"><BookOpen size={20} strokeWidth={2.4} aria-hidden="true" /></span>{/if}
+				<span>{siteBrand.name}</span>
 			</a>
 
 			<nav class="desktop-nav" aria-label="ការរុករកមេ">
@@ -120,7 +129,7 @@
 		{#if mobileMenuOpen}
 			<button type="button" class="mobile-backdrop" onclick={closeMobileMenu} aria-label="បិទម៉ឺនុយ"></button>
 			<nav class="mobile-nav" aria-label="ការរុករកលើទូរសព្ទ">
-				<div class="mobile-nav-head"><span class="brand"><span class="brand-mark"><BookOpen size={18} /></span><span>បេតារូ</span></span><button type="button" class="mobile-close" onclick={closeMobileMenu} aria-label="បិទម៉ឺនុយ"><X size={20} /></button></div>
+				<div class="mobile-nav-head"><span class="brand">{#if siteBrand.logoUrl}<img class="brand-logo" src={siteBrand.logoUrl} alt="" />{:else}<span class="brand-mark"><BookOpen size={18} /></span>{/if}<span>{siteBrand.name}</span></span><button type="button" class="mobile-close" onclick={closeMobileMenu} aria-label="បិទម៉ឺនុយ"><X size={20} /></button></div>
 				<a href={homePath} onclick={closeMobileMenu}>ទំព័រដើម</a>
 				<a href={getPath('/courses')} onclick={closeMobileMenu}>ចំណេះដឹងទូទៅ</a>
 				<a href={getPath('/posts?type=culture')} onclick={closeMobileMenu}>វប្បធម៌</a>
@@ -147,7 +156,7 @@
 		<footer class="site-footer">
 			<div class="footer-inner">
 				<div class="footer-brand">
-					<div class="brand footer-logo"><span class="brand-mark"><BookOpen size={18} aria-hidden="true" /></span><span>បេតារូ</span></div>
+					<div class="brand footer-logo">{#if siteBrand.logoUrl}<img class="brand-logo" src={siteBrand.logoUrl} alt="" />{:else}<span class="brand-mark"><BookOpen size={18} aria-hidden="true" /></span>{/if}<span>{siteBrand.name}</span></div>
 					<p>រៀន ស្វែងយល់ និងរីកចម្រើនជាមួយសហគមន៍របស់អ្នក។</p>
 				</div>
 				<div>
@@ -183,6 +192,7 @@
 	.header-inner, .footer-inner, .footer-base { width: min(100% - 2.5rem, 74rem); margin-inline: auto; }
 	.header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 4.25rem; gap: 1.5rem; }
 	.brand { display: inline-flex; flex: none; align-items: center; gap: .55rem; color: #103e81; font-family: var(--font-khmer-display); font-size: 1.3rem; font-weight: 400; letter-spacing: .01em; line-height: 1.2; text-decoration: none; }
+	.brand-logo { width: 2.15rem; height: 2.15rem; border-radius: .55rem; object-fit: cover; background: #fff; box-shadow: 0 2px 8px rgba(12, 58, 110, .12); }
 	.brand-mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .6rem; background: #124997; color: #fff; }
 	.desktop-nav { display: flex; align-items: center; justify-content: center; gap: clamp(.85rem, 2vw, 1.65rem); margin-left: auto; }
 	.desktop-nav a { position: relative; padding: 1.5rem 0 1.32rem; color: #4a6384; font-family: 'Noto Sans Khmer', 'Khmer OS', sans-serif; font-size: .84rem; font-weight: 750; text-decoration: none; white-space: nowrap; }

@@ -60,15 +60,17 @@
 	
 	// Enhanced courses with computed properties
 	const enhancedCourses = $derived(() => {
-		return courses.map(course => ({
-			...course,
-			difficultyColor: course.difficulty === 'Beginner' 
-				? 'bg-green-100 text-green-800'
-				: course.difficulty === 'Intermediate'
-				? 'bg-yellow-100 text-yellow-800'
-				: 'bg-red-100 text-red-800',
-			formattedEnrollment: formatEnrollmentCount(course.enrolled || 0)
-		}))
+		return courses
+			.filter(course => course.title?.trim().length > 0)
+			.map(course => ({
+				...course,
+				difficultyColor: course.difficulty === 'Beginner' 
+					? 'bg-green-100 text-green-800'
+					: course.difficulty === 'Intermediate'
+					? 'bg-yellow-100 text-yellow-800'
+					: 'bg-red-100 text-red-800',
+				formattedEnrollment: formatEnrollmentCount(course.enrolled || 0)
+			}))
 	})
 	
 	// Helper to get URL search params
@@ -177,7 +179,10 @@
 			const sort: CourseSort = { field: 'rating', direction: 'desc' }
 			const pagination: Pagination = { page: currentPage, limit: 12 }
 			
-			const result = await CourseService.getCourses(filters, sort, pagination)
+			const result = await Promise.race([
+				CourseService.getCourses(filters, sort, pagination),
+				new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Request timed out while loading courses')), 12000))
+			])
 			
 			courses = result.courses
 			totalCourses = result.total
@@ -423,7 +428,7 @@
 </script>
 
 <svelte:head>
-	<title>Course Catalog - Open-EDU</title>
+	<title>ចំណេះដឹងទូទៅ | បេតារូ</title>
 	<meta name="description" content="Explore thousands of courses taught by industry experts. Learn new skills and advance your career." />
 </svelte:head>
 
@@ -435,12 +440,8 @@
 
 	<!-- Hero Section -->
 	<header class="mb-12 text-center">
-		<h1 class="text-4xl font-bold text-primary mb-4">
-			{m.courses_title()}
-		</h1>
-		<p class="text-lg text-muted-foreground max-w-2xl mx-auto">
-			{m.courses_subtitle()}
-		</p>
+		<h1 class="text-4xl font-bold text-primary mb-4">ចំណេះដឹងទូទៅ</h1>
+		<p class="text-lg text-muted-foreground max-w-2xl mx-auto">ស្វែងរកវគ្គសិក្សា និងចំណេះដឹងសម្រាប់ការអភិវឌ្ឍន៍ខ្លួនរបស់អ្នក។</p>
 	</header>
 
 	<!-- Search and Filters Section -->

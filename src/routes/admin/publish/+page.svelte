@@ -5,6 +5,7 @@
   import { saveApp, savePost, type PublishedPost } from '$lib/services/published-content'
   import { storage } from '$lib/firebase'
   import { getDownloadURL, ref, uploadBytes } from 'firebase/storage'
+  import { getSiteBrand, saveSiteBrand, type SiteBrand } from '$lib/site-brand'
 
   type Mode = 'app' | PublishedPost['type']
   let mode = $state<Mode>('app')
@@ -18,6 +19,7 @@
   let post = $state({
     title: '', description: '', imagesText: '', titleColor: '#103e81', titleFont: 'Koulen', isPublished: true,
   })
+  let siteBrand = $state<SiteBrand>(getSiteBrand())
 
   $effect(() => {
     if (!authState.loading && !isAdmin(authState.user)) void goto('/auth/login')
@@ -118,6 +120,15 @@
     saving = false
     input.value = ''
   }
+
+  async function uploadSiteLogo(event: Event) {
+    await uploadFile(event, 'apps', (url) => siteBrand.logoUrl = url)
+  }
+
+  function saveBrand() {
+    saveSiteBrand({ name: siteBrand.name.trim() || 'បេតារូ', logoUrl: siteBrand.logoUrl.trim() })
+    message = 'បានរក្សាទុកឈ្មោះ និង Logo វេបសាយ។'
+  }
 </script>
 
 <svelte:head><title>បោះពុម្ពផ្សាយ | បេតារូ</title></svelte:head>
@@ -130,6 +141,21 @@
     <p class="eyebrow">OWNER ADMIN</p>
     <h1>បោះពុម្ពផ្សាយមាតិកា</h1>
     <p class="intro">បង្កើត App សម្រាប់ទំព័រ Download ឬបោះពុម្ពផ្សាយអត្ថបទមេរៀន និងវប្បធម៌ខ្មែរ។</p>
+
+    <section class="brand-settings" aria-label="ការកំណត់ប្លង់វេបសាយ">
+      <h2>ឈ្មោះ និង Logo វេបសាយ</h2>
+      <div class="brand-grid">
+        <label>ឈ្មោះវេបសាយ
+          <input bind:value={siteBrand.name} placeholder="បេតារូ" />
+        </label>
+        <label>រូប Logo
+          <input type="file" accept="image/*" onchange={uploadSiteLogo} />
+          <input bind:value={siteBrand.logoUrl} type="url" placeholder="https://.../logo.png" />
+        </label>
+      </div>
+      {#if siteBrand.logoUrl}<img class="brand-preview" src={siteBrand.logoUrl} alt="Website logo preview" />{/if}
+      <button type="button" class="save" onclick={saveBrand}>រក្សាទុកឈ្មោះ និង Logo</button>
+    </section>
 
     <div class="tabs" role="tablist" aria-label="ប្រភេទមាតិកា">
       <button class:active={mode === 'app'} onclick={() => mode = 'app'}>App</button>
@@ -211,4 +237,12 @@
   input[type='file'] { min-height: 44px; padding: .55rem; background: #fff; }
   .error { color: #b42318; margin: 0; }
   .success { color: #15803d; margin: 0; }
+  .brand-settings { display: grid; gap: 1rem; padding: 1.25rem; margin-bottom: 1.25rem; border: 1px solid #dce6ef; border-radius: 1rem; background: #f8fbfe; }
+  .brand-settings h2 { margin: 0; font-family: var(--font-khmer-display); font-weight: 400; color: #17375f; }
+  .brand-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .brand-preview { width: 5.5rem; height: 5.5rem; border: 1px solid #dce6ef; border-radius: .85rem; object-fit: cover; background: #fff; }
+
+  @media (max-width: 600px) {
+    .brand-grid { grid-template-columns: 1fr; }
+  }
 </style>
